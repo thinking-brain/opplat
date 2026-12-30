@@ -133,9 +133,15 @@ public sealed class SubscriptionRenewalWorker(
             .Select(p => new { p.PricingMonthly, p.PricingAnnual, p.Currency })
             .FirstOrDefaultAsync(cancellationToken);
 
+        var periodLength = tenant.BillingInterval == BillingInterval.Annual ? TimeSpan.FromDays(365) : TimeSpan.FromDays(30);
         var periodStart = tenant.NextBillingDate!.Value;
-        var periodEnd = result.CurrentPeriodEnd
-            ?? periodStart.Add(tenant.BillingInterval == BillingInterval.Annual ? TimeSpan.FromDays(365) : TimeSpan.FromDays(30));
+        var periodEnd = result.CurrentPeriodEnd ?? periodStart.Add(periodLength);
+
+        // A late renewal (e.g. after downtime) is charged once, so its invoice must not claim the whole gap.
+        if (periodStart < periodEnd - periodLength)
+        {
+            periodStart = periodEnd - periodLength;
+        }
 
         db.SubscriptionInvoices.Add(new SubscriptionInvoice
         {

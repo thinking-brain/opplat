@@ -12,5 +12,6 @@ public sealed class TenantFiscalSettingsConfiguration : IEntityTypeConfiguration
         builder.Property(settings => settings.TaxId).IsRequired();
         builder.Property(settings => settings.FiscalAddress).IsRequired();
         builder.Property(settings => settings.DefaultSeries).IsRequired();
+        builder.Property(settings => settings.Iban).HasMaxLength(34);
     }
 }

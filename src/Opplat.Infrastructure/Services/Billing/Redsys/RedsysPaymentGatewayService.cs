@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Opplat.Application.Abstractions.Options;
 using Opplat.Application.Abstractions.Services;
 using Opplat.Domain.Entities.Administration;
+using Opplat.Infrastructure.Persistance.Data;
 using Opplat.Infrastructure.Persistance.Data.Administration;
 
 namespace Opplat.Infrastructure.Services.Billing.Redsys;
@@ -23,7 +24,8 @@ public sealed class RedsysPaymentGatewayService(
     RedsysSignatureService signatureService,
     IOptions<RedsysOptions> redsysOptions,
     IOptions<OpplatLegalDataOptions> legalDataOptions,
-    ILogger<RedsysPaymentGatewayService> logger) : IPaymentGatewayService
+    ILogger<RedsysPaymentGatewayService> logger,
+    OpplatDbContext? tenantDb = null) : IPaymentGatewayService
 {
     private readonly RedsysOptions _options = redsysOptions.Value;
     private readonly OpplatLegalDataOptions _legalDataOptions = legalDataOptions.Value;
@@ -60,24 +62,10 @@ public sealed class RedsysPaymentGatewayService(
 
     public async Task<byte[]?> DownloadInvoicePdfAsync(string invoiceId, CancellationToken cancellationToken = default)
     {
-        var invoice = await dbContext.SubscriptionInvoices
-            .AsNoTracking()
-            .Include(item => item.Tenant)
-            .FirstOrDefaultAsync(item => item.StripeInvoiceId == invoiceId, cancellationToken);
+        var document = await SubscriptionInvoiceDocument.LoadAsync(
+            dbContext, tenantDb, invoiceId, _legalDataOptions, cancellationToken);
 
-        if (invoice is null)
-            return null;
-
-        return SubscriptionInvoicePdfRenderer.Render(
-            invoiceId,
-            invoice.Tenant?.Name ?? "Opplat Tenant",
-            invoice.Tenant?.Identifier ?? "tenant",
-            invoice.PeriodStart,
-            invoice.PeriodEnd,
-            invoice.PaidAt ?? invoice.PeriodEnd,
-            invoice.AmountDue,
-            invoice.Currency,
-            _legalDataOptions);
+        return document is null ? null : SubscriptionInvoicePdfRenderer.Render(document);
     }
 
     public async Task<PaymentGatewaySubscriptionResult> RenewSubscriptionAsync(

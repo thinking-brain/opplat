@@ -2,6 +2,37 @@ import React, { useState, useEffect } from 'react';
 import { invoicesApi } from '../api/invoices.api';
 import { TenantFiscalSettings, InvoicingMode } from '../types';
 import { LoadingSpinner } from '../components/LoadingSpinner';
+import { LogoUploader } from '../components/LogoUploader';
+import {
+  apiErrorMessage,
+  COMPANY_TYPES,
+  IRPF_METHODS,
+  TAX_PERIODICITIES,
+  VAT_REGIMES,
+} from '../utils/businessProfile';
+
+interface SelectFieldProps<T extends string> {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T | null | undefined;
+  onChange: (value: T | null) => void;
+}
+
+const SelectField = <T extends string>({ label, options, value, onChange }: SelectFieldProps<T>) => (
+  <label className="block text-sm font-medium text-gray-700">
+    {label}
+    <select
+      className="input-field mt-1"
+      value={value ?? ''}
+      onChange={e => onChange((e.target.value || null) as T | null)}
+    >
+      {!value && <option value="">Sin especificar</option>}
+      {options.map(option => (
+        <option key={option.value} value={option.value}>{option.label}</option>
+      ))}
+    </select>
+  </label>
+);
 
 const INVOICING_MODES: { value: InvoicingMode; label: string; description: string }[] = [
   { value: 'None', label: 'Sin fiscalización', description: 'Para negocios fuera de España o durante la fase de prueba.' },
@@ -47,7 +78,7 @@ export const InvoiceSettingsPage: React.FC = () => {
     return () => clearTimeout(t);
   }, [snackbar.open]);
 
-  const handleChange = (field: keyof TenantFiscalSettings, value: string | number) => {
+  const handleChange = (field: keyof TenantFiscalSettings, value: string | number | null) => {
     setForm(f => ({ ...f, [field]: value }));
   };
 
@@ -57,8 +88,8 @@ export const InvoiceSettingsPage: React.FC = () => {
     try {
       const result = await invoicesApi.saveSettings(form);
       setSnackbar({ open: true, message: result.message, severity: result.status ? 'success' : 'error' });
-    } catch {
-      setSnackbar({ open: true, message: 'Error al guardar la configuración', severity: 'error' });
+    } catch (err) {
+      setSnackbar({ open: true, message: apiErrorMessage(err, 'Error al guardar la configuración'), severity: 'error' });
     } finally {
       setSaving(false);
     }
@@ -163,6 +194,52 @@ export const InvoiceSettingsPage: React.FC = () => {
               onChange={e => handleChange('website', e.target.value)}
             />
           </div>
+        </div>
+
+        <div className="card p-4 space-y-4">
+          <h2 className="font-semibold text-gray-700">Impuestos y cobro</h2>
+
+          <div className="grid grid-cols-2 gap-3">
+            <SelectField
+              label="Forma jurídica"
+              options={COMPANY_TYPES}
+              value={form.companyType}
+              onChange={value => handleChange('companyType', value)}
+            />
+            {form.companyType !== 'SociedadLimitada' && (
+              <SelectField
+                label="Método de IRPF"
+                options={IRPF_METHODS}
+                value={form.irpfMethod}
+                onChange={value => handleChange('irpfMethod', value)}
+              />
+            )}
+            <SelectField
+              label="Régimen de IVA"
+              options={VAT_REGIMES}
+              value={form.vatRegime}
+              onChange={value => handleChange('vatRegime', value ?? 'General')}
+            />
+            <SelectField
+              label="Periodicidad"
+              options={TAX_PERIODICITIES}
+              value={form.taxPeriodicity}
+              onChange={value => handleChange('taxPeriodicity', value ?? 'Quarterly')}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">IBAN</label>
+            <input
+              className="input-field font-mono"
+              placeholder="ES00 0000 0000 0000 0000 0000"
+              value={form.iban ?? ''}
+              onChange={e => handleChange('iban', e.target.value)}
+            />
+            <p className="text-xs text-gray-400 mt-0.5">Aparecerá en tus facturas completas</p>
+          </div>
+
+          <LogoUploader />
         </div>
 
         <div className="card p-4 space-y-4">

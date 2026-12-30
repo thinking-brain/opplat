@@ -13,4 +13,11 @@ public sealed class OpplatLegalDataOptions
     public string Email { get; set; } = string.Empty;
 
     public string Phone { get; set; } = string.Empty;
+
+    public string Country { get; set; } = string.Empty;
+
+    public string Website { get; set; } = string.Empty;
+
+    /// <summary>VAT included in the prices charged to businesses in Spain; 0 prints no VAT.</summary>
+    public decimal VatRate { get; set; } = 21m;
 }

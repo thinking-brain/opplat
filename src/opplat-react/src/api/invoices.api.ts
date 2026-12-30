@@ -1,5 +1,5 @@
 import { salesAxiosClient } from './axiosClient';
-import { Invoice, TenantFiscalSettings, ResponseDto } from '../types';
+import { Invoice, TenantFiscalSettings, ResponseDto, OnboardingStatus, OnboardingStepData, OnboardingStepKey } from '../types';
 
 export const invoicesApi = {
   list: async (): Promise<Invoice[]> => {
@@ -34,6 +34,36 @@ export const invoicesApi = {
 
   saveSettings: async (settings: TenantFiscalSettings): Promise<ResponseDto> => {
     const response = await salesAxiosClient.put<ResponseDto>('/invoicing/settings', settings);
+    return response.data;
+  },
+
+  getLogo: async (): Promise<Blob | null> => {
+    const response = await salesAxiosClient.get<Blob>('/invoicing/settings/logo', {
+      responseType: 'blob',
+      validateStatus: status => status === 200 || status === 404,
+    });
+    return response.status === 200 ? response.data : null;
+  },
+
+  uploadLogo: async (file: File): Promise<ResponseDto> => {
+    const data = new FormData();
+    data.append('file', file);
+    const response = await salesAxiosClient.put<ResponseDto>('/invoicing/settings/logo', data);
+    return response.data;
+  },
+
+  deleteLogo: async (): Promise<ResponseDto> => {
+    const response = await salesAxiosClient.delete<ResponseDto>('/invoicing/settings/logo');
+    return response.data;
+  },
+
+  getOnboarding: async (): Promise<OnboardingStatus> => {
+    const response = await salesAxiosClient.get<OnboardingStatus>('/onboarding');
+    return response.data;
+  },
+
+  completeOnboardingStep: async (step: OnboardingStepKey, data: OnboardingStepData): Promise<OnboardingStatus> => {
+    const response = await salesAxiosClient.post<OnboardingStatus>(`/onboarding/steps/${step}`, data);
     return response.data;
   },
 };

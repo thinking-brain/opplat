@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Opplat.Application.Abstractions.Messaging;
 using Opplat.Application.Features.Invoicing.Common;
 using Opplat.Domain.Entities.Invoicing;
+using Opplat.Domain.Services;
 using Opplat.Infrastructure.Persistance.Data;
 
 namespace Opplat.Application.Features.Invoicing.Settings;
@@ -22,25 +23,43 @@ public sealed class UpsertTenantFiscalSettingsCommandHandler(OpplatDbContext dbC
 {
     public async Task<InvoiceCommandResult> Handle(UpsertTenantFiscalSettingsCommand request, CancellationToken cancellationToken)
     {
+        var settings = request.TenantFiscalSettings;
+        settings.Iban = Iban.Normalize(settings.Iban);
+        if (settings.Iban is not null && !Iban.IsValid(settings.Iban))
+        {
+            return InvoiceCommandResult.From(false, "The IBAN is not valid.");
+        }
+
+        if (settings.CompanyType == CompanyType.SociedadLimitada)
+        {
+            settings.IrpfMethod = null;
+        }
+
         var existing = await dbContext.TenantFiscalSettings.FirstOrDefaultAsync(cancellationToken);
         if (existing is null)
         {
-            await dbContext.TenantFiscalSettings.AddAsync(request.TenantFiscalSettings, cancellationToken);
+            settings.LogoFileId = null;
+            await dbContext.TenantFiscalSettings.AddAsync(settings, cancellationToken);
         }
         else
         {
-            existing.LegalName = request.TenantFiscalSettings.LegalName;
-            existing.TaxId = request.TenantFiscalSettings.TaxId;
-            existing.FiscalAddress = request.TenantFiscalSettings.FiscalAddress;
-            existing.Country = request.TenantFiscalSettings.Country;
-            existing.BusinessSector = request.TenantFiscalSettings.BusinessSector;
-            existing.Email = request.TenantFiscalSettings.Email;
-            existing.Phone = request.TenantFiscalSettings.Phone;
-            existing.Website = request.TenantFiscalSettings.Website;
-            existing.DefaultSeries = request.TenantFiscalSettings.DefaultSeries;
-            existing.InvoicingMode = request.TenantFiscalSettings.InvoicingMode;
-            existing.SimplifiedInvoiceThreshold = request.TenantFiscalSettings.SimplifiedInvoiceThreshold;
-            existing.SoftwareLicenseId = request.TenantFiscalSettings.SoftwareLicenseId;
+            existing.LegalName = settings.LegalName;
+            existing.TaxId = settings.TaxId;
+            existing.FiscalAddress = settings.FiscalAddress;
+            existing.Country = settings.Country;
+            existing.BusinessSector = settings.BusinessSector;
+            existing.Email = settings.Email;
+            existing.Phone = settings.Phone;
+            existing.Website = settings.Website;
+            existing.DefaultSeries = settings.DefaultSeries;
+            existing.InvoicingMode = settings.InvoicingMode;
+            existing.SimplifiedInvoiceThreshold = settings.SimplifiedInvoiceThreshold;
+            existing.SoftwareLicenseId = settings.SoftwareLicenseId;
+            existing.CompanyType = settings.CompanyType;
+            existing.VatRegime = settings.VatRegime;
+            existing.IrpfMethod = settings.IrpfMethod;
+            existing.TaxPeriodicity = settings.TaxPeriodicity;
+            existing.Iban = settings.Iban;
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

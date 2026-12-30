@@ -167,6 +167,17 @@ public static class AdminEndpoints
             .WithTags("Admin")
             .RequireAuthorization("AdminOnly");
 
+        admin.MapGet("/fiscal-settings",
+            async ([FromServices] IMediator mediator, CancellationToken cancellationToken) =>
+                Results.Ok(await mediator.Send(new GetPlatformFiscalSettingsQuery(), cancellationToken)))
+            .WithSummary("Get the operator's fiscal data printed on subscription invoices");
+
+        admin.MapPut("/fiscal-settings",
+            async (PlatformFiscalSettingsDto request, [FromServices] IMediator mediator, CancellationToken cancellationToken) =>
+                await ExecuteAdminWriteAsync(async () =>
+                    Results.Ok(await mediator.Send(new SavePlatformFiscalSettingsCommand(request), cancellationToken))))
+            .WithSummary("Save the operator's fiscal data");
+
         admin.MapGet("/session",
             async (HttpContext httpContext, IOptions<AuthOptions> authOptions) =>
             {

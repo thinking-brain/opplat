@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Opplat.Application.Abstractions.Invoicing;
 using Opplat.Application.Abstractions.Messaging;
 using Opplat.Application.Features.Invoicing.Common;
+using Opplat.Application.Features.Invoicing.Settings;
 using Opplat.Domain.Entities.Invoicing;
 using Opplat.Infrastructure.Persistance.Data;
 
@@ -130,7 +131,8 @@ public sealed class GetInvoicePdfQueryHandler(
             .FirstOrDefaultAsync(i => i.Id == Guid.Parse(request.Id), cancellationToken);
 
         var settings = await dbContext.TenantFiscalSettings.FirstOrDefaultAsync(cancellationToken);
-        return invoice is null ? null : pdfRenderer.Render(invoice, settings);
+        var logo = await dbContext.GetLogoContentAsync(settings, cancellationToken);
+        return invoice is null ? null : pdfRenderer.Render(invoice, settings, logo);
     }
 }
 
@@ -158,7 +160,8 @@ public sealed class SendInvoiceEmailCommandHandler(
             return InvoiceCommandResult.From(false, "Only issued invoices can be emailed.");
 
         var settings = await dbContext.TenantFiscalSettings.FirstOrDefaultAsync(cancellationToken);
-        var pdfBytes = pdfRenderer.Render(invoice, settings);
+        var logo = await dbContext.GetLogoContentAsync(settings, cancellationToken);
+        var pdfBytes = pdfRenderer.Render(invoice, settings, logo);
         await emailService.SendAsync(invoice, pdfBytes, request.RecipientEmail, cancellationToken);
 
         invoice.Status = InvoiceStatus.Sent;

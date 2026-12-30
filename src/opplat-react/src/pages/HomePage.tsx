@@ -24,6 +24,7 @@ import {
 import { useAuth } from '../auth/AuthContext';
 import { hasAnyRole, hasRole, TENANT_USER_ROLE } from '../auth/roles';
 import { appConfig } from '../runtimeConfig';
+import { OnboardingBanner } from '../components/OnboardingBanner';
 
 interface QuickAccessCard {
   title: string;
@@ -139,6 +140,8 @@ export const HomePage: React.FC = () => {
           </span>
         ))}
       </div>
+
+      {canManageTenantUsers && <OnboardingBanner />}
 
       <div className="card p-4 mb-4">
         <p className="text-sm font-medium mb-1">Sesión OIDC activa</p>

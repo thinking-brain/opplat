@@ -77,6 +77,8 @@ public class OpplatDbContext(
     public DbSet<InvoicingEntities.InvoiceCounter> InvoiceCounters { get; set; }
     public DbSet<InvoicingEntities.InvoiceFiscalRecord> InvoiceFiscalRecords { get; set; }
     public DbSet<InvoicingEntities.TenantFiscalSettings> TenantFiscalSettings { get; set; }
+    public DbSet<InvoicingEntities.TenantLogo> TenantLogos { get; set; }
+    public DbSet<InvoicingEntities.TenantOnboardingState> TenantOnboardingStates { get; set; }
 
     // Inventory Entities
     public DbSet<InventoryEntities.Product> Products { get; set; }

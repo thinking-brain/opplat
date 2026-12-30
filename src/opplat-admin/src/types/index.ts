@@ -25,7 +25,18 @@ export interface TenantProvisioningResult {
   databaseInstanceIdentifier: string;
   succeeded: boolean;
   alreadyProvisioned: boolean;
-  schemaCreated: boolean;
   errorMessage?: string;
   executedAt: string;
+}
+
+export interface PlatformFiscalSettings {
+  companyName?: string | null;
+  taxId?: string | null;
+  address?: string | null;
+  country?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  vatRate: number;
+  isSaved: boolean;
 }

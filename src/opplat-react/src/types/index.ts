@@ -279,5 +279,32 @@ export interface TenantFiscalSettings {
   email?: string;
   phone?: string;
   website?: string;
+  companyType?: CompanyType | null;
+  vatRegime?: VatRegime;
+  irpfMethod?: IrpfMethod | null;
+  taxPeriodicity?: TaxPeriodicity;
+  iban?: string | null;
+  logoFileId?: string | null;
 }
+
+export type CompanyType = 'Autonomo' | 'SociedadLimitada';
+export type VatRegime = 'General' | 'Simplified' | 'RecargoEquivalencia' | 'Exempt';
+export type IrpfMethod = 'Direct' | 'Objective';
+export type TaxPeriodicity = 'Quarterly' | 'Monthly';
+
+export type OnboardingStepKey =
+  'legal-type' | 'tax-id' | 'address' | 'vat' | 'irpf' | 'series' | 'logo' | 'bank';
+
+export interface OnboardingStatus {
+  steps: { key: OnboardingStepKey; completed: boolean; optional: boolean }[];
+  completedCount: number;
+  totalCount: number;
+  isComplete: boolean;
+  currentStep: OnboardingStepKey | null;
+}
+
+export type OnboardingStepData = Pick<
+  TenantFiscalSettings,
+  'companyType' | 'vatRegime' | 'taxPeriodicity' | 'irpfMethod' | 'iban' | 'country'
+> & Partial<Pick<TenantFiscalSettings, 'legalName' | 'taxId' | 'fiscalAddress' | 'defaultSeries'>>;
 

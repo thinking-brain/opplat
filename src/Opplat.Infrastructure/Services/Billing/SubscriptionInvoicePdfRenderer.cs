@@ -1,4 +1,3 @@
-using Opplat.Application.Abstractions.Options;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -16,26 +15,14 @@ public static class SubscriptionInvoicePdfRenderer
         QuestPDF.Settings.License = LicenseType.Community;
     }
 
-    public static byte[] Render(
-        string invoiceId,
-        string tenantName,
-        string tenantIdentifier,
-        DateTime periodStart,
-        DateTime periodEnd,
-        DateTime invoiceDate,
-        decimal amountDue,
-        string currency,
-        OpplatLegalDataOptions legalData)
+    public static byte[] Render(SubscriptionInvoiceDocument document)
     {
-        var periodLabel = $"{periodStart:dd MMM yyyy} – {periodEnd:dd MMM yyyy}";
-        var opplatCompanyName = string.IsNullOrWhiteSpace(legalData.CompanyName) ? "Opplat" : legalData.CompanyName;
-        var opplatTaxId = string.IsNullOrWhiteSpace(legalData.TaxId) ? "" : legalData.TaxId;
-        var opplatAddress = string.IsNullOrWhiteSpace(legalData.Address) ? "" : legalData.Address;
-        var opplatEmail = string.IsNullOrWhiteSpace(legalData.Email) ? "hello@opplat.example" : legalData.Email;
-        var opplatPhone = string.IsNullOrWhiteSpace(legalData.Phone) ? "" : legalData.Phone;
+        var periodLabel = $"{document.PeriodStart:dd MMM yyyy} – {document.PeriodEnd:dd MMM yyyy}";
+        var issuer = document.Issuer;
+        var opplatCompanyName = string.IsNullOrWhiteSpace(issuer.CompanyName) ? "Opplat" : issuer.CompanyName;
+        var recipient = document.Recipient;
 
-        static string FormatCurrency(decimal amount, string currency) =>
-            $"{amount:0.00} {currency}";
+        string FormatCurrency(decimal amount) => $"{amount:0.00} {document.Currency}";
 
         return Document.Create(container =>
         {
@@ -56,11 +43,11 @@ public static class SubscriptionInvoicePdfRenderer
                             c.Item().Text("B2B billing document").FontSize(9).FontColor(Colors.Grey.Darken2);
                         });
 
-                        row.ConstantItem(180).Column(c =>
+                        row.ConstantItem(250).Column(c =>
                         {
                             c.Item().AlignRight().Text("Invoice").Bold().FontSize(16);
-                            c.Item().AlignRight().Text(invoiceId).FontSize(11);
-                            c.Item().AlignRight().Text($"Issued {invoiceDate:dd MMM yyyy}").FontSize(9);
+                            c.Item().AlignRight().Text(document.InvoiceId).FontSize(8);
+                            c.Item().AlignRight().Text($"Issued {document.IssuedAt:dd MMM yyyy}").FontSize(9);
                         });
                     });
 
@@ -71,8 +58,12 @@ public static class SubscriptionInvoicePdfRenderer
                         row.RelativeItem().Column(c =>
                         {
                             c.Item().Text("Billed to").Bold();
-                            c.Item().Text(tenantName);
-                            c.Item().Text($"Tenant: {tenantIdentifier}");
+                            c.Item().Text(recipient.Name);
+                            if (!string.IsNullOrWhiteSpace(recipient.TaxId)) c.Item().Text($"Tax ID: {recipient.TaxId}");
+                            if (!string.IsNullOrWhiteSpace(recipient.Address)) c.Item().Text(recipient.Address);
+                            if (!string.IsNullOrWhiteSpace(recipient.Country)) c.Item().Text(recipient.Country);
+                            if (!string.IsNullOrWhiteSpace(recipient.Email)) c.Item().Text(recipient.Email);
+                            c.Item().PaddingTop(6).Text($"Tenant: {document.TenantIdentifier}");
                             c.Item().Text($"Billing period: {periodLabel}");
                         });
 
@@ -80,10 +71,12 @@ public static class SubscriptionInvoicePdfRenderer
                         {
                             c.Item().Text("Company details").Bold();
                             c.Item().Text(opplatCompanyName);
-                            if (!string.IsNullOrWhiteSpace(opplatTaxId)) c.Item().Text($"Tax ID: {opplatTaxId}");
-                            if (!string.IsNullOrWhiteSpace(opplatAddress)) c.Item().Text(opplatAddress);
-                            if (!string.IsNullOrWhiteSpace(opplatEmail)) c.Item().Text(opplatEmail);
-                            if (!string.IsNullOrWhiteSpace(opplatPhone)) c.Item().Text(opplatPhone);
+                            if (!string.IsNullOrWhiteSpace(issuer.TaxId)) c.Item().Text($"Tax ID: {issuer.TaxId}");
+                            if (!string.IsNullOrWhiteSpace(issuer.Address)) c.Item().Text(issuer.Address);
+                            if (!string.IsNullOrWhiteSpace(issuer.Country)) c.Item().Text(issuer.Country);
+                            if (!string.IsNullOrWhiteSpace(issuer.Email)) c.Item().Text(issuer.Email);
+                            if (!string.IsNullOrWhiteSpace(issuer.Phone)) c.Item().Text(issuer.Phone);
+                            if (!string.IsNullOrWhiteSpace(issuer.Website)) c.Item().Text(issuer.Website);
                         });
                     });
 
@@ -100,21 +93,25 @@ public static class SubscriptionInvoicePdfRenderer
                         {
                             header.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Description").Bold();
                             header.Cell().Background(Colors.Grey.Lighten3).Padding(4).AlignCenter().Text("Qty").Bold();
-                            header.Cell().Background(Colors.Grey.Lighten3).Padding(4).AlignRight().Text("Amount").Bold();
+                            header.Cell().Background(Colors.Grey.Lighten3).Padding(4).AlignRight()
+                                .Text(document.VatRate > 0 ? "Amount (VAT incl.)" : "Amount").Bold();
                         });
 
-                        table.Cell().Padding(4).Text($"Subscription plan for {tenantName}");
-                        table.Cell().Padding(4).AlignCenter().Text("1");
-                        table.Cell().Padding(4).AlignRight().Text(FormatCurrency(amountDue, currency));
+                        foreach (var line in document.Lines)
+                        {
+                            table.Cell().Padding(4).Text(line.Description);
+                            table.Cell().Padding(4).AlignCenter().Text("1");
+                            table.Cell().Padding(4).AlignRight().Text(FormatCurrency(line.Amount));
+                        }
                     });
 
                     col.Item().PaddingTop(14).LineHorizontal(0.5f);
 
                     col.Item().AlignRight().Column(c =>
                     {
-                        c.Item().Text($"Subtotal: {FormatCurrency(amountDue, currency)}");
-                        c.Item().Text($"Tax: {FormatCurrency(0m, currency)}");
-                        c.Item().Text($"Total due: {FormatCurrency(amountDue, currency)}").Bold().FontSize(12);
+                        c.Item().Text($"Taxable base: {FormatCurrency(document.TaxableBase)}");
+                        c.Item().Text($"VAT ({document.VatRate:0.##}%): {FormatCurrency(document.VatAmount)}");
+                        c.Item().Text($"Total: {FormatCurrency(document.Total)}").Bold().FontSize(12);
                     });
 
                     col.Item().PaddingTop(16).Text("This invoice was generated by Opplat for the active subscription period.").FontSize(9).FontColor(Colors.Grey.Darken2);

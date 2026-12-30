@@ -29,6 +29,11 @@ public sealed class InvoiceIssuingService(
             return new InvoiceIssueResult(false, "Invoice is cancelled.");
         }
 
+        if (!settings.HasRequiredIssuerData())
+        {
+            return new InvoiceIssueResult(false, "Complete the legal name, NIF and fiscal address in the business profile before issuing invoices.");
+        }
+
         var relational = dbContext.Database.IsRelational();
         var ownsTransaction = relational && dbContext.Database.CurrentTransaction is null;
         var transaction = ownsTransaction

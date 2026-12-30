@@ -1,11 +1,22 @@
 import { adminAxiosClient } from './axiosClient';
 import type {
   AdminTenant,
+  PlatformFiscalSettings,
   TenantProvisioningResult,
   UpsertTenantRequest,
 } from '../types';
 
 export const adminApi = {
+  getFiscalSettings: async (): Promise<PlatformFiscalSettings> => {
+    const response = await adminAxiosClient.get<PlatformFiscalSettings>('/admin/fiscal-settings');
+    return response.data;
+  },
+
+  saveFiscalSettings: async (settings: PlatformFiscalSettings): Promise<PlatformFiscalSettings> => {
+    const response = await adminAxiosClient.put<PlatformFiscalSettings>('/admin/fiscal-settings', settings);
+    return response.data;
+  },
+
   listTenants: async (): Promise<AdminTenant[]> => {
     const response = await adminAxiosClient.get<AdminTenant[]>('/admin/tenants');
     return response.data;

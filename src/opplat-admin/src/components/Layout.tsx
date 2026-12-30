@@ -23,6 +23,7 @@ import {
   Domain as TenantsIcon,
   Logout as LogoutIcon,
   Menu as MenuIcon,
+  ReceiptLong as FiscalIcon,
   Settings as SettingsIcon,
 } from '@mui/icons-material';
 import { appConfig } from '../runtimeConfig';
@@ -40,6 +41,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { label: 'Dashboard', path: '/', icon: <DashboardIcon />, description: 'Resumen administrativo' },
   { label: 'Tenants', path: '/tenants', icon: <TenantsIcon />, description: 'Catálogo y estado' },
+  { label: 'Datos fiscales', path: '/fiscal-data', icon: <FiscalIcon />, description: 'Emisor de las facturas' },
   { label: 'Settings', path: '/settings', icon: <SettingsIcon />, description: 'Entorno del shell' },
 ];
 

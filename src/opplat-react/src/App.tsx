@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage';
 import { InventoryPage } from './pages/InventoryPage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { InvoiceSettingsPage } from './pages/InvoiceSettingsPage';
+import { OnboardingPage } from './pages/OnboardingPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { CardSetupCallbackPage } from './pages/CardSetupCallbackPage';
@@ -77,6 +78,18 @@ function App() {
         <Route path="inventory/classifications" element={<ProductClassificationsPage />} />
         <Route path="inventory/groups" element={<ProductGroupsPage />} />
         <Route path="invoices" element={<InvoicesPage />} />
+        <Route
+          path="onboarding"
+          element={(
+            <ProtectedRoute
+              requiredRoles={appConfig.accessControl.tenantUserManagementRoles}
+              unauthorizedTitle="Sección reservada para TenantAdmin"
+              unauthorizedMessage="Solo un TenantAdmin puede configurar los datos del negocio."
+            >
+              <OnboardingPage />
+            </ProtectedRoute>
+          )}
+        />
         <Route
           path="invoicing/settings"
           element={(

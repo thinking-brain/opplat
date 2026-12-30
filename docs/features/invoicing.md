@@ -10,6 +10,7 @@ Full and simplified invoices with PDF and email.
 - Gapless numbering and tax breakdown.
 - PDF download and email.
 - Fiscal settings: legal name, NIF, address, contact data, series and mode.
+- [Business profile and setup wizard](01-onboarding-business-profile.md): logo, IBAN and tax regime.
 
 ## Next
 - [#10 Rectifying invoices](10-rectifying-invoices.md)

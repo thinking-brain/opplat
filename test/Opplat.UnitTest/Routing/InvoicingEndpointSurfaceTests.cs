@@ -25,6 +25,28 @@ public class InvoicingEndpointSurfaceTests
         Assert.Contains("/invoices/{id}/issue", patterns);
         Assert.Contains("/invoices/{id}/cancel", patterns);
         Assert.Contains("/invoicing/settings", patterns);
+        Assert.Contains("/invoicing/settings/logo", patterns);
+        Assert.Contains("/onboarding", patterns);
+        Assert.Contains("/onboarding/steps/{step}", patterns);
+    }
+
+    [Fact]
+    public void MapInvoicingEndpoints_RestrictBusinessProfileRoutesToTenantAdmins()
+    {
+        using var app = CreateApp();
+
+        app.MapInvoicingEndpoints();
+
+        var profileEndpoints = GetRouteEndpoints(app)
+            .Where(endpoint => Normalize(endpoint.RoutePattern.RawText!) is var route &&
+                (route.StartsWith("/invoicing/settings", StringComparison.Ordinal) ||
+                 route.StartsWith("/onboarding", StringComparison.Ordinal)))
+            .ToList();
+
+        Assert.NotEmpty(profileEndpoints);
+        Assert.All(profileEndpoints, endpoint => Assert.Contains(
+            endpoint.Metadata.GetOrderedMetadata<Microsoft.AspNetCore.Authorization.IAuthorizeData>(),
+            data => data.Policy == "TenantAdminOnly"));
     }
 
     [Fact]

@@ -19,15 +19,34 @@ public sealed class InvoicePdfRenderer : IInvoicePdfRenderer
         QuestPDF.Settings.License = LicenseType.Community;
     }
 
-    public byte[] Render(Invoice invoice, TenantFiscalSettings? settings = null)
+    public byte[] Render(Invoice invoice, TenantFiscalSettings? settings = null, byte[]? logo = null)
     {
+        var logoImage = TryLoadImage(logo);
         return invoice.InvoiceType == InvoiceType.Simplified
-            ? RenderSimplified(invoice, settings)
-            : RenderFull(invoice, settings);
+            ? RenderSimplified(invoice, settings, logoImage)
+            : RenderFull(invoice, settings, logoImage);
+    }
+
+    /// <summary>A damaged logo must never stop an invoice from being produced.</summary>
+    private static Image? TryLoadImage(byte[]? content)
+    {
+        if (content is null || content.Length == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return Image.FromBinaryData(content);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     // ── Simplified / ticket layout ───────────────────────────────────────────
-    private static byte[] RenderSimplified(Invoice invoice, TenantFiscalSettings? settings)
+    private static byte[] RenderSimplified(Invoice invoice, TenantFiscalSettings? settings, Image? logo)
     {
         return Document.Create(container =>
         {
@@ -37,6 +56,9 @@ public sealed class InvoicePdfRenderer : IInvoicePdfRenderer
                 page.Margin(15);
                 page.Content().Column(col =>
                 {
+                    if (logo is not null)
+                        col.Item().PaddingBottom(4).AlignCenter().Width(90).Height(36).Image(logo).FitArea();
+
                     col.Item().AlignCenter().Text("FACTURA SIMPLIFICADA").Bold().FontSize(14);
                     col.Item().AlignCenter().Text(invoice.FullNumber).FontSize(11);
                     col.Item().PaddingVertical(4).LineHorizontal(0.5f);
@@ -83,7 +105,7 @@ public sealed class InvoicePdfRenderer : IInvoicePdfRenderer
     }
 
     // ── Full invoice layout ───────────────────────────────────────────────────
-    private static byte[] RenderFull(Invoice invoice, TenantFiscalSettings? settings)
+    private static byte[] RenderFull(Invoice invoice, TenantFiscalSettings? settings, Image? logo)
     {
         return Document.Create(container =>
         {
@@ -93,6 +115,9 @@ public sealed class InvoicePdfRenderer : IInvoicePdfRenderer
                 page.Margin(30);
                 page.Content().Column(col =>
                 {
+                    if (logo is not null)
+                        col.Item().PaddingBottom(8).Width(150).Height(55).Image(logo).FitArea();
+
                     // Header
                     col.Item().Row(row =>
                     {
@@ -180,6 +205,11 @@ public sealed class InvoicePdfRenderer : IInvoicePdfRenderer
                             c.Item().AlignRight().Text($"TOTAL: {invoice.TotalAmount:0.00} €").Bold().FontSize(13);
                         });
                     });
+
+                    if (!string.IsNullOrWhiteSpace(settings?.Iban))
+                    {
+                        col.Item().PaddingTop(8).Text($"IBAN: {string.Join(' ', settings.Iban.Chunk(4).Select(g => new string(g)))}").FontSize(9);
+                    }
 
                     if (!string.IsNullOrWhiteSpace(invoice.Notes))
                     {

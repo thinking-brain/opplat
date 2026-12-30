@@ -35,6 +35,22 @@ public sealed class SubscriptionRenewalWorkerTests
     }
 
     [Fact]
+    public async Task LateRenewal_BillsOnePeriod_NotTheWholeGap()
+    {
+        var newPeriodEnd = DateTime.UtcNow.AddDays(30);
+        var gateway = new TestPaymentGateway(new PaymentGatewaySubscriptionResult(
+            true, "sub_1", TenantBillingStatus.Active, newPeriodEnd, "inv_2"));
+        await using var provider = await CreateProviderAsync(gateway, CreateTenant(DateTime.UtcNow.AddDays(-35)), CreatePlan());
+
+        await RunBatchAsync(provider);
+
+        await using var scope = provider.CreateAsyncScope();
+        var invoice = await scope.ServiceProvider.GetRequiredService<AdminTenantCatalogDbContext>().SubscriptionInvoices.SingleAsync();
+        Assert.Equal(newPeriodEnd.AddDays(-30), invoice.PeriodStart);
+        Assert.Equal(newPeriodEnd, invoice.PeriodEnd);
+    }
+
+    [Fact]
     public async Task TenantCancelledAtPeriodEnd_IsInactivatedWithoutRenewal()
     {
         var tenant = CreateTenant(DateTime.UtcNow.AddMinutes(-1));

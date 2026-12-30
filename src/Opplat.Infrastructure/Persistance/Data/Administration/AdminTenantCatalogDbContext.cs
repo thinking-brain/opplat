@@ -19,6 +19,7 @@ public sealed class AdminTenantCatalogDbContext(DbContextOptions<AdminTenantCata
     public DbSet<TenantStoreDomain> TenantStoreDomains => Set<TenantStoreDomain>();
     public DbSet<TenantStoreUsage> TenantStoreUsages => Set<TenantStoreUsage>();
     public DbSet<TenantAddOnCharge> TenantAddOnCharges => Set<TenantAddOnCharge>();
+    public DbSet<PlatformFiscalSettings> PlatformFiscalSettings => Set<PlatformFiscalSettings>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
