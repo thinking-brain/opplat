@@ -39,6 +39,14 @@ public class BaseRepository<T>(DbContext db, ILogger<IRepository<T>> logger) : I
         try
         {
             var entity = await _db.Set<T>().FindAsync(id);
+            if (entity == null)
+            {
+                return new RepositoryResponse
+                {
+                    IsOk = false,
+                    Message = string.Format("Entity of type {0} not found.", typeof(T).Name)
+                };
+            }
             _db.Set<T>().Remove(entity);
             await _db.SaveChangesAsync();
             var result = new RepositoryResponse
@@ -83,11 +91,15 @@ public class BaseRepository<T>(DbContext db, ILogger<IRepository<T>> logger) : I
         }
     }
 
-    public virtual async Task<T> Find(object id)
+    public virtual async Task<T?> Find(object id)
     {
         try
         {
             var entity = await _db.Set<T>().FindAsync(id);
+            if (entity == null)
+            {
+                _logger.LogWarning("Entity of type {EntityType} with id {Id} not found.", typeof(T).Name, id);
+            }
             return entity;
         }
         catch (System.Exception ex)
@@ -116,7 +128,7 @@ public class BaseRepository<T>(DbContext db, ILogger<IRepository<T>> logger) : I
     {
         try
         {
-            var result =  _db.Set<T>().AsQueryable();
+            var result = _db.Set<T>().AsQueryable();
             return result;
         }
         catch (System.Exception ex)

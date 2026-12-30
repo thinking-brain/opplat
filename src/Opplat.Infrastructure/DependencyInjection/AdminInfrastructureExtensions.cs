@@ -23,6 +23,8 @@ public static class AdminInfrastructureExtensions
             configuration.GetSection(SubscriptionRenewalWorkerOptions.SectionName));
         services.AddHostedService<SubscriptionRenewalWorker>();
 
+        services.AddOnlineStoreInfrastructure(configuration);
+
         return services;
     }
 }

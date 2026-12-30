@@ -259,6 +259,56 @@ namespace Opplat.Infrastructure.Persistance.Migrations.Administration
                     b.ToTable("database_instances", (string)null);
                 });
 
+            modelBuilder.Entity("Opplat.Domain.Entities.Administration.PlanAddOn", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("MonthlyPrice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("plan_add_ons", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-0000000000a1"),
+                            CreatedAt = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ModifiedAt = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Code = "online-store",
+                            Currency = "EUR",
+                            Description = "Public storefront integrated with products and inventory.",
+                            IsActive = true,
+                            MonthlyPrice = 0m,
+                            Name = "Online store"
+                        });
+                });
+
             modelBuilder.Entity("Opplat.Domain.Entities.Administration.RedsysTransaction", b =>
                 {
                     b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
@@ -308,6 +358,158 @@ namespace Opplat.Infrastructure.Persistance.Migrations.Administration
                     b.HasIndex("TenantId", "Kind", "Status");
 
                     b.ToTable("redsys_transactions", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Administration.StoreTrafficPlan", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<bool>("HardCap")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("MaxImageStorageGb")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<int>("MaxMonthlyOrders")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("MaxMonthlyPageViews")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("MonthlyPrice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("OverageBlockPrice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<int>("OverageBlockViews")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("OverageCapMultiplier")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<bool>("ShowPoweredByBadge")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("store_traffic_plans", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-0000000000b1"),
+                            CreatedAt = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ModifiedAt = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Code = "free",
+                            Currency = "EUR",
+                            Description = "No extra cost. Store pauses when the monthly limits are reached.",
+                            HardCap = true,
+                            IsActive = true,
+                            MaxImageStorageGb = 1m,
+                            MaxMonthlyOrders = 50,
+                            MaxMonthlyPageViews = 2000L,
+                            MonthlyPrice = 0m,
+                            Name = "Free",
+                            OverageBlockPrice = 0m,
+                            OverageBlockViews = 0,
+                            OverageCapMultiplier = 3m,
+                            ShowPoweredByBadge = true,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-0000000000b2"),
+                            CreatedAt = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ModifiedAt = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Code = "starter",
+                            Currency = "EUR",
+                            Description = "Small shops with regular visitors.",
+                            HardCap = false,
+                            IsActive = true,
+                            MaxImageStorageGb = 5m,
+                            MaxMonthlyOrders = 300,
+                            MaxMonthlyPageViews = 20000L,
+                            MonthlyPrice = 9m,
+                            Name = "Starter",
+                            OverageBlockPrice = 1.50m,
+                            OverageBlockViews = 10000,
+                            OverageCapMultiplier = 3m,
+                            ShowPoweredByBadge = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-0000000000b3"),
+                            CreatedAt = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ModifiedAt = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Code = "growth",
+                            Currency = "EUR",
+                            Description = "Growing shops and seasonal campaigns.",
+                            HardCap = false,
+                            IsActive = true,
+                            MaxImageStorageGb = 20m,
+                            MaxMonthlyOrders = 1500,
+                            MaxMonthlyPageViews = 100000L,
+                            MonthlyPrice = 29m,
+                            Name = "Growth",
+                            OverageBlockPrice = 1.20m,
+                            OverageBlockViews = 10000,
+                            OverageCapMultiplier = 3m,
+                            ShowPoweredByBadge = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-0000000000b4"),
+                            CreatedAt = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ModifiedAt = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Code = "scale",
+                            Currency = "EUR",
+                            Description = "High-traffic shops with unlimited orders.",
+                            HardCap = false,
+                            IsActive = true,
+                            MaxImageStorageGb = 100m,
+                            MaxMonthlyOrders = 0,
+                            MaxMonthlyPageViews = 500000L,
+                            MonthlyPrice = 79m,
+                            Name = "Scale",
+                            OverageBlockPrice = 1.00m,
+                            OverageBlockViews = 10000,
+                            OverageCapMultiplier = 3m,
+                            ShowPoweredByBadge = false,
+                            SortOrder = 4
+                        });
                 });
 
             modelBuilder.Entity("Opplat.Domain.Entities.Administration.SubscriptionInvoice", b =>
@@ -405,6 +607,121 @@ namespace Opplat.Infrastructure.Persistance.Migrations.Administration
                     b.ToTable("subscription_plans", (string)null);
                 });
 
+            modelBuilder.Entity("Opplat.Domain.Entities.Administration.TenantAddOn", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<Guid>("AddOnId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("CancelAtCycleEnd")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ChargeRetryCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CurrentCycleStart")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("EnabledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("NextChargeDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextCollectionAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PendingTrafficPlanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime?>("SuspendedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TrafficPlanId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("AddOnId");
+
+                    b.HasIndex("NextChargeDate");
+
+                    b.HasIndex("PendingTrafficPlanId");
+
+                    b.HasIndex("TrafficPlanId");
+
+                    b.HasIndex("TenantId", "AddOnId")
+                        .IsUnique();
+
+                    b.ToTable("tenant_add_ons", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Administration.TenantAddOnCharge", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("PeriodEnd")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("PeriodStart")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReferenceKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid?>("RelatedEntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid?>("SubscriptionInvoiceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasIndex("ReferenceKey")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "Status");
+
+                    b.ToTable("tenant_add_on_charges", (string)null);
+                });
+
             modelBuilder.Entity("Opplat.Domain.Entities.Administration.TenantPaymentMethod", b =>
                 {
                     b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
@@ -440,6 +757,96 @@ namespace Opplat.Infrastructure.Persistance.Migrations.Administration
                     b.HasIndex("TenantId", "IsDefault");
 
                     b.ToTable("tenant_payment_methods", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Administration.TenantStoreDomain", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<bool>("AutoRenew")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("ClientYearlyPrice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Host")
+                        .IsRequired()
+                        .HasMaxLength(253)
+                        .HasColumnType("character varying(253)");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("RegistrarReference")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<decimal>("RegistrarYearlyCost")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasIndex("Host")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("tenant_store_domains", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Administration.TenantStoreUsage", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<DateTime>("CycleStart")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("LimitNotified100")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("LimitNotified80")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Orders")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("OverageBilled")
+                        .HasColumnType("boolean");
+
+                    b.Property<long>("PageViews")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("TenantId", "CycleStart")
+                        .IsUnique();
+
+                    b.ToTable("tenant_store_usage", (string)null);
                 });
 
             modelBuilder.Entity("Opplat.Domain.Entities.Administration.Tenant", b =>
@@ -522,7 +929,73 @@ namespace Opplat.Infrastructure.Persistance.Migrations.Administration
                     b.Navigation("Tenant");
                 });
 
+            modelBuilder.Entity("Opplat.Domain.Entities.Administration.TenantAddOn", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Administration.PlanAddOn", "AddOn")
+                        .WithMany()
+                        .HasForeignKey("AddOnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Opplat.Domain.Entities.Administration.StoreTrafficPlan", "PendingTrafficPlan")
+                        .WithMany()
+                        .HasForeignKey("PendingTrafficPlanId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Opplat.Domain.Entities.Administration.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Opplat.Domain.Entities.Administration.StoreTrafficPlan", "TrafficPlan")
+                        .WithMany()
+                        .HasForeignKey("TrafficPlanId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AddOn");
+
+                    b.Navigation("PendingTrafficPlan");
+
+                    b.Navigation("Tenant");
+
+                    b.Navigation("TrafficPlan");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Administration.TenantAddOnCharge", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Administration.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
+                });
+
             modelBuilder.Entity("Opplat.Domain.Entities.Administration.TenantPaymentMethod", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Administration.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Administration.TenantStoreDomain", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Administration.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Administration.TenantStoreUsage", b =>
                 {
                     b.HasOne("Opplat.Domain.Entities.Administration.Tenant", "Tenant")
                         .WithMany()

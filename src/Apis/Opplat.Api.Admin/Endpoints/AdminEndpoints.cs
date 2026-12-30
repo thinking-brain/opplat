@@ -26,6 +26,8 @@ public static class AdminEndpoints
             .WithTags("Billing")
             .RequireAuthorization("TenantAdminOnly");
 
+        tenantBilling.MapOnlineStoreBillingEndpoints();
+
         tenantBilling.MapPost("/cancel",
             async (HttpContext httpContext, [FromServices] IMediator mediator, CancellationToken cancellationToken) =>
             {

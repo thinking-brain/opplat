@@ -50,6 +50,14 @@ public interface IPaymentGatewayService
         string subscriptionId,
         BillingInterval interval,
         CancellationToken cancellationToken = default);
+
+    /// <summary>One-off merchant-initiated charge on the tenant's stored card; <c>ExternalId</c> is the gateway invoice id.</summary>
+    Task<PaymentGatewayResult> ChargeAsync(
+        string subscriptionId,
+        decimal amount,
+        string currency,
+        string description,
+        CancellationToken cancellationToken = default);
 }
 
 public sealed record PaymentGatewayResult(

@@ -19,6 +19,7 @@ import { PosSettingsPage } from './pages/PosSettingsPage';
 import { UsersPage } from './pages/UsersPage';
 import { WarehousesPage } from './pages/WarehousesPage';
 import { BillingPage } from './pages/BillingPage';
+import { OnlineStorePage } from './pages/OnlineStorePage';
 import { PaymentMethodsPage } from './pages/PaymentMethodsPage';
 import { SubscriptionChangePage } from './pages/SubscriptionChangePage';
 import { SecurityPage } from './pages/SecurityPage';
@@ -89,6 +90,18 @@ function App() {
           )}
         />
         <Route path="account/security" element={<SecurityPage />} />
+        <Route
+          path="store"
+          element={(
+            <ProtectedRoute
+              requiredRoles={appConfig.accessControl.tenantUserManagementRoles}
+              unauthorizedTitle="Sección reservada para TenantAdmin"
+              unauthorizedMessage="Solo un TenantAdmin puede gestionar la tienda online."
+            >
+              <OnlineStorePage />
+            </ProtectedRoute>
+          )}
+        />
         <Route path="account/profile" element={<UserDataPage />} />
         <Route
           path="billing"

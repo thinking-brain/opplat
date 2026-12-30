@@ -23,11 +23,11 @@ public class VerifactuWorkerOutboxTests
     {
         public IMultiTenantContext<AppTenantInfo> MultiTenantContext { get; set; } = null!;
 
-        IMultiTenantContext? IMultiTenantContextAccessor.MultiTenantContext => MultiTenantContext;
+        IMultiTenantContext IMultiTenantContextAccessor.MultiTenantContext => MultiTenantContext;
 
         IMultiTenantContext? IMultiTenantContextSetter.MultiTenantContext
         {
-            set => MultiTenantContext = value as IMultiTenantContext<AppTenantInfo>;
+            set => MultiTenantContext = (IMultiTenantContext<AppTenantInfo>)value!;
         }
     }
 

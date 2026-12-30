@@ -58,6 +58,7 @@ Expected local resources:
 - Inventory API: `http://localhost:8082`
 - Admin API: `http://localhost:8084`
 - Keycloak realm: `http://localhost:8180/realms/opplat`
+- Online store of a tenant: `http://<tenant>.shop.opplat.local:3200` (e.g. `http://company1.shop.opplat.local:3200`). Run `.\scripts\add-local-store-hosts.ps1 <tenant>` once (it asks for admin rights) to map the hostname to `127.0.0.1`. Without DNS changes, `http://localhost:3200/shop/<tenant>` also works.
 - PostgreSQL: `localhost:5432`
 
 If you need to run the SPAs outside Aspire, the same `npm run dev` scripts still work:

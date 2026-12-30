@@ -93,6 +93,33 @@ public sealed class RedsysPaymentGatewayService(
             return new PaymentGatewaySubscriptionResult(false, subscriptionId, Error: "Tenant/subscription not found.");
         }
 
+        var amount = interval == BillingInterval.Annual ? tenant.SubscriptionPlan.PricingAnnual : tenant.SubscriptionPlan.PricingMonthly;
+        var charge = await ChargeMitAsync(tenant, subscriptionId, amount, tenant.SubscriptionPlan.Currency, cancellationToken);
+        if (!charge.Succeeded)
+        {
+            return new PaymentGatewaySubscriptionResult(false, subscriptionId, tenant.BillingStatus, Error: charge.Error);
+        }
+
+        var periodEnd = DateTime.UtcNow.Add(interval == BillingInterval.Annual ? TimeSpan.FromDays(365) : TimeSpan.FromDays(30));
+        return new PaymentGatewaySubscriptionResult(true, subscriptionId, TenantBillingStatus.Active, periodEnd, charge.ExternalId);
+    }
+
+    public async Task<PaymentGatewayResult> ChargeAsync(
+        string subscriptionId, decimal amount, string currency, string description, CancellationToken cancellationToken = default)
+    {
+        var tenant = await dbContext.Tenants.FirstOrDefaultAsync(t => t.StripeSubscriptionId == subscriptionId, cancellationToken);
+        if (tenant is null)
+        {
+            logger.LogWarning("ChargeAsync: no tenant found for Redsys token {Token}.", subscriptionId);
+            return new PaymentGatewayResult(false, Error: "Tenant/subscription not found.");
+        }
+
+        return await ChargeMitAsync(tenant, subscriptionId, amount, currency, cancellationToken);
+    }
+
+    private async Task<PaymentGatewayResult> ChargeMitAsync(
+        Tenant tenant, string subscriptionId, decimal amount, string currency, CancellationToken cancellationToken)
+    {
         var lastTransaction = await dbContext.RedsysTransactions
             .Where(t => t.TenantId == tenant.Id && t.Status == RedsysTransactionStatus.Authorized)
             .OrderByDescending(t => t.CreatedAt)
@@ -101,12 +128,11 @@ public sealed class RedsysPaymentGatewayService(
         if (lastTransaction?.CofTxnId is null)
         {
             logger.LogWarning(
-                "RenewSubscriptionAsync: tenant {Identifier} has no prior authorized COF transaction to chain from.",
+                "Redsys MIT charge: tenant {Identifier} has no prior authorized COF transaction to chain from.",
                 tenant.Identifier);
-            return new PaymentGatewaySubscriptionResult(false, subscriptionId, Error: "No prior COF transaction to chain from.");
+            return new PaymentGatewayResult(false, Error: "No prior COF transaction to chain from.");
         }
 
-        var amount = interval == BillingInterval.Annual ? tenant.SubscriptionPlan.PricingAnnual : tenant.SubscriptionPlan.PricingMonthly;
         var amountMinorUnits = RedsysMerchantParametersBuilder.FormatAmountMinorUnits(amount);
         var order = await orderIdGenerator.GenerateAsync(cancellationToken);
 
@@ -116,7 +142,7 @@ public sealed class RedsysPaymentGatewayService(
             ["Ds_Merchant_Terminal"] = _options.Terminal,
             ["Ds_Merchant_Order"] = order,
             ["Ds_Merchant_Amount"] = amountMinorUnits,
-            ["Ds_Merchant_Currency"] = RedsysMerchantParametersBuilder.CurrencyNumericCode(tenant.SubscriptionPlan.Currency),
+            ["Ds_Merchant_Currency"] = RedsysMerchantParametersBuilder.CurrencyNumericCode(currency),
             ["Ds_Merchant_TransactionType"] = "0",
             ["Ds_Merchant_Identifier"] = subscriptionId,
             ["Ds_Merchant_Cof_Ini"] = "N",
@@ -135,7 +161,7 @@ public sealed class RedsysPaymentGatewayService(
             Kind = RedsysTransactionKind.Recurring,
             Status = RedsysTransactionStatus.Pending,
             AmountCents = long.Parse(amountMinorUnits),
-            Currency = tenant.SubscriptionPlan.Currency,
+            Currency = currency,
             CreatedAt = DateTime.UtcNow,
             ModifiedAt = DateTime.UtcNow
         };
@@ -155,13 +181,12 @@ public sealed class RedsysPaymentGatewayService(
 
         if (!authorized)
         {
-            return new PaymentGatewaySubscriptionResult(
-                false, subscriptionId, tenant.BillingStatus,
+            return new PaymentGatewayResult(
+                false,
                 Error: $"Redsys declined the recurring charge (Ds_Response={responseCode ?? result.ErrorCode}).");
         }
 
-        var periodEnd = DateTime.UtcNow.Add(interval == BillingInterval.Annual ? TimeSpan.FromDays(365) : TimeSpan.FromDays(30));
-        return new PaymentGatewaySubscriptionResult(true, subscriptionId, TenantBillingStatus.Active, periodEnd, $"redsys_{order}");
+        return new PaymentGatewayResult(true, $"redsys_{order}");
     }
 
     private static bool IsAuthorized(string? responseCode) =>

@@ -13,6 +13,12 @@ public sealed class AdminTenantCatalogDbContext(DbContextOptions<AdminTenantCata
     public DbSet<TenantPaymentMethod> TenantPaymentMethods => Set<TenantPaymentMethod>();
     public DbSet<SubscriptionInvoice> SubscriptionInvoices => Set<SubscriptionInvoice>();
     public DbSet<RedsysTransaction> RedsysTransactions => Set<RedsysTransaction>();
+    public DbSet<PlanAddOn> PlanAddOns => Set<PlanAddOn>();
+    public DbSet<StoreTrafficPlan> StoreTrafficPlans => Set<StoreTrafficPlan>();
+    public DbSet<TenantAddOn> TenantAddOns => Set<TenantAddOn>();
+    public DbSet<TenantStoreDomain> TenantStoreDomains => Set<TenantStoreDomain>();
+    public DbSet<TenantStoreUsage> TenantStoreUsages => Set<TenantStoreUsage>();
+    public DbSet<TenantAddOnCharge> TenantAddOnCharges => Set<TenantAddOnCharge>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

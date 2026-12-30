@@ -47,7 +47,9 @@ public class ProductMovementService(IMovementsRepository repo, IMovementTypeServ
         , MovementType movementType, string user, string observations = "")
     {
         //TODO: tener en cuenta la unidad u, si es esa unidad se mueve por la cantidad que tiene definida en envase
-        decimal adjustedAmount = quantity * (UnitOfMeasurementHelper.GetByAbbreviation(product.Unit).CovertionFactor / unit.CovertionFactor);
+        var productUnit = UnitOfMeasurementHelper.GetByAbbreviation(product.Unit)
+            ?? throw new InvalidOperationException($"Unknown unit '{product.Unit}'.");
+        decimal adjustedAmount = quantity * (productUnit.CovertionFactor / unit.CovertionFactor);
         var movement = new ProductMovement()
         {
             StorageId = storage.Id,
@@ -60,7 +62,7 @@ public class ProductMovementService(IMovementsRepository repo, IMovementTypeServ
             Observations = observations
         };
         int factor = _movementTypeService.GetFactor(movementType);
-        var repo = _repo as IMovementsRepository;
+        var repo = (IMovementsRepository)_repo;
         var result = await repo.Create(movement, factor, unit.Abbreviation);
         if (result.IsOk)
         {
@@ -72,7 +74,7 @@ public class ProductMovementService(IMovementsRepository repo, IMovementTypeServ
     public async Task<ServiceResponse<ProductMovement>> GetByStorage(string storageId)
     {
         var id = new Guid(storageId);
-        var repo = _repo as IMovementsRepository;
+        var repo = (IMovementsRepository)_repo;
         var list = await repo.GetByStorage(id);
         var result = new ServiceResponse<ProductMovement>
         {
@@ -92,6 +94,14 @@ public class ProductMovementService(IMovementsRepository repo, IMovementTypeServ
         var prod = await _productRepo.Find(productId);
         var storage = await _storageRepo.Find(storageId);
         var unitOM = UnitOfMeasurementHelper.GetByAbbreviation(unit);
+        if (prod is null || storage is null || unitOM is null)
+        {
+            return new ServiceResponse<ProductMovement>
+            {
+                Status = ServiceStatus.Error,
+                Message = "Entity not found."
+            };
+        }
         var result = await CreateMovement(prod, storage, quantity, unitOM, date.Value, movementType, user, observations);
         if (result.IsValid)
         {

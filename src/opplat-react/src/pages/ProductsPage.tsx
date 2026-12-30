@@ -74,13 +74,18 @@ export const ProductsPage: React.FC = () => {
 
   const handleSave = async () => {
     try {
-      if (editingProduct) {
-        await productsApi.update({ ...formData, id: editingProduct.id });
-        setSnackbar({ open: true, message: 'Producto actualizado exitosamente', severity: 'success' });
-      } else {
-        await productsApi.create(formData);
-        setSnackbar({ open: true, message: 'Producto creado exitosamente', severity: 'success' });
+      const result = editingProduct
+        ? await productsApi.update({ ...formData, id: editingProduct.id })
+        : await productsApi.create(formData);
+      if (!result.status) {
+        setSnackbar({ open: true, message: result.message || 'Error al guardar producto', severity: 'error' });
+        return;
       }
+      setSnackbar({
+        open: true,
+        message: editingProduct ? 'Producto actualizado exitosamente' : 'Producto creado exitosamente',
+        severity: 'success',
+      });
       handleCloseDialog();
       void loadProducts();
     } catch {
@@ -133,7 +138,11 @@ export const ProductsPage: React.FC = () => {
     const file = event.target.files?.[0];
     if (!file || !uploadingProductId) return;
     try {
-      await productsApi.uploadImage(uploadingProductId, file);
+      const result = await productsApi.uploadImage(uploadingProductId, file);
+      if (!result.status) {
+        setSnackbar({ open: true, message: result.message || 'Error al subir imagen', severity: 'error' });
+        return;
+      }
       setSnackbar({ open: true, message: 'Imagen subida exitosamente', severity: 'success' });
       void loadProducts();
     } catch {
@@ -183,7 +192,7 @@ export const ProductsPage: React.FC = () => {
                   <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
                     {product.imageUrl ? (
                       <img
-                        src={buildSalesAssetUrl(`/api/uploads/${product.imageUrl}`)}
+                        src={buildSalesAssetUrl(product.imageUrl)}
                         alt={product.name}
                         className="w-full h-full object-cover"
                       />

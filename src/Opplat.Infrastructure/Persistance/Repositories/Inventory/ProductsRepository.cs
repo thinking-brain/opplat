@@ -11,7 +11,7 @@ public class ProductClassificationRepository(DbContext db, ILogger<IProductClass
 
 public class ProductGroupRepository(DbContext db, ILogger<IProductGroupRepository> logger) : BaseRepository<ProductGroup>(db, logger), IProductGroupRepository
 {
-    public async Task<ProductGroup> GetWithClassification(int id)
+    public async Task<ProductGroup?> GetWithClassification(int id)
     {
         var data = await base.Query().Include(g => g.Classification).FirstOrDefaultAsync(g => g.Id == id);
         return data;
@@ -26,7 +26,7 @@ public class ProductGroupRepository(DbContext db, ILogger<IProductGroupRepositor
 
 public class ProductsRepository(DbContext db, ILogger<IProductRepository> logger) : BaseRepository<Product>(db, logger), IProductRepository
 {
-    public async Task<Product> GetWithGroup(string id)
+    public async Task<Product?> GetWithGroup(string id)
     {
         var idGuid = new Guid(id);
         var data = await base.Query().Include(g => g.Group).FirstOrDefaultAsync(g => g.Id == idGuid);

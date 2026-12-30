@@ -155,7 +155,7 @@ Central catalog database (`AdminTenantCatalogDbContext`):
 | `tenant_store_usage` | Page views and orders per tenant and cycle |
 | `tenant_add_on_charges` | Charge ledger (pending, paid, credits) linked to the `subscription_invoices` row that collected them |
 
-Tenant schema (`OpplatDbContext`, migration `AddOnlineStore`): `StoreSettings`, `StoreProducts`, `StoreProductImages`, `OnlineOrders`, `OnlineOrderLines`, `StockReservations`.
+Tenant schema (`OpplatDbContext`, migration `AddOnlineStore`): `StoreSettings`, `StoreProducts`, `StoreProductImages`, `OnlineOrders`, `OnlineOrderLines`, `StockReservations`. Shopper tables are described in [section 10](#10-shopper-accounts).
 
 ## 8. API
 
@@ -176,12 +176,73 @@ The Redsys charge for add-ons reuses the card already stored for the subscriptio
 - Cancelling a confirmed order puts the stock back in the same warehouses.
 - Products without an inventory link are treated as unlimited stock (services, made-to-order); the admin catalog marks them as not stock-tracked.
 
+## 10. Shopper accounts
+
+Shoppers can sign in to a store and keep their data there. They are **not Opplat users**: Opplat users live in the identity provider (Keycloak/Entra), shoppers live in the tenant database, so each store has its own independent set of customers (the same person has a separate account, addresses and tax data in every store, and nothing is shared across tenants).
+
+### Sign in (social)
+
+1. The storefront reads `GET /public/store/auth/providers` (names and client ids of the configured providers) and signs the shopper in with the provider's own SDK (Google, Microsoft, Apple, or any OpenID Connect provider with an `Authority`).
+2. It sends the resulting **ID token** (and the `nonce` it used, if any) to `POST /public/store/auth/social` with the `X-Tenant-Identifier` header. The API validates signature, issuer, audience, expiry and nonce against the provider's published keys.
+3. The API finds or creates the `ShopCustomer` in the tenant database and returns a storefront token plus the profile. The token is a JWT signed with a key **derived per tenant** from `ShopAuth:SigningSecret`, carries the tenant in `shop_tenant`, and is rejected when the request resolves to a different tenant. It is accepted only by the shopper endpoints, never by the back-office ones (and back-office tokens are not accepted there).
+
+Account linking: a login whose email is **verified by the provider** (Google, Apple) joins the existing customer with that email. Providers that do not verify emails (Microsoft/Entra, or `TrustEmail: false`) can never be linked to an existing account; they get a conflict instead. This prevents account takeover through an unverified email.
+
+### Saved data (`/public/store/me`, storefront token required)
+
+| Data | Endpoints | Notes |
+|---|---|---|
+| Profile | `GET/PUT /`, `DELETE /` | `DELETE` erases the account and everything saved; past orders are kept, unlinked |
+| Tax data | `PUT/DELETE /tax-profile` | Legal name, tax id (normalised: upper case, no separators), ISO country, business flag |
+| Shipping and invoice addresses | `POST /addresses`, `PUT/DELETE /addresses/{id}` | `Kind` is `Shipping` or `Billing`; one default per kind; up to 20 |
+| Payment methods | `POST /payment-methods`, `PUT /payment-methods/{id}/default`, `DELETE /payment-methods/{id}` | up to 10 |
+| Orders | `GET /orders` | Orders placed while signed in |
+
+**Payment data is never stored as card data.** Only the payment gateway's token and display data (brand, last four digits, expiry, holder name) are kept; the API refuses anything that looks like a card number and the token is never returned to the browser. Cards are normally saved through the card payment itself (see [section 11](#11-card-payments)).
+
+### Checkout
+
+`POST /public/store/orders` still works for guests. With the storefront token in `Authorization: Bearer`, the order is linked to the shopper and may carry `shippingAddressId`, `billingAddressId` and `requestInvoice`. Addresses must belong to the shopper; the address text, legal name and tax id are copied onto the order, so later edits do not change past orders. The tenant sees them in `GET /store/orders`.
+
+### Configuration (`ShopAuth` section)
+
+| Key | Meaning |
+|---|---|
+| `SigningSecret` | Platform secret, at least 32 characters (set it through a secret store; the sign-in endpoint fails without it) |
+| `AccessTokenLifetime` | Storefront token lifetime (default 8 hours) |
+| `Providers:<Name>:ClientId` | Enables the provider; the client id is the expected audience of its ID tokens |
+| `Providers:<Name>:Authority` | Needed only for providers other than Google, Microsoft and Apple |
+| `Providers:<Name>:TrustEmail` | Whether the provider's email may be used to link accounts (default: Google and Apple yes, others no) |
+| `AllowDevSignIn` | Adds a `dev` provider that signs in any email without a password. Honoured only in the Development environment (enabled in `appsettings.Development.json`) |
+
+Data model (migration `AddShopCustomers`): `ShopCustomers` (unique email), `ShopCustomerIdentities` (unique provider + subject), `ShopCustomerTaxProfiles`, `ShopCustomerAddresses`, `ShopCustomerPaymentMethods`, and the `ShopCustomerId` plus address and invoice snapshot columns on `OnlineOrders`.
+
+## 11. Card payments
+
+Shoppers can pay by card in the storefront. Each tenant uses **its own Redsys merchant account** (the money goes straight to the tenant), configured in the store settings (`cardProvider`, merchant code, terminal, secret key, sandbox/live). The secret key is encrypted with the ASP.NET Data Protection key ring (persist and share the ring in production) and never returned by the API.
+
+Flow:
+
+1. `POST /public/store/orders` with `paymentMethod: "Card"` creates the order as `PendingPayment` and reserves its stock for 30 minutes.
+2. `POST /public/store/orders/{token}/pay` with `returnBaseUrl` (the storefront URL; it must resolve to the tenant) returns a signed Redsys form (`kind: "redirect"`). The storefront posts it to the bank's hosted page (3-D Secure included), so card data never touches Opplat. It can be called again to retry a declined payment; each attempt gets its own Redsys order id.
+3. Redsys calls `POST /public/store/webhooks/redsys/{tenant}`. The signature is checked with the tenant's key, the amount must equal the order total, and an approved payment confirms the order and takes the stock (idempotent). The shopper's browser is only sent back to the order page, which polls until the confirmation arrives.
+4. A payment that arrives for a cancelled order, or when stock can no longer be taken, keeps `PaidAt` and is flagged in the tenant's order list so it can be refunded from the Redsys back-office.
+
+Saved cards: a signed-in shopper can tick "save this card"; the payment then asks Redsys for a token (credential on file) and stores only token, brand, last four digits and expiry. Later payments can reuse it (`savedPaymentMethodId`), still going through the bank page.
+
+Configuration (`StorePayments` section): `NotificationBaseUrl` (public API URL Redsys can reach; card payments stay disabled while empty), `AllowTestProvider` and `AllowLocalReturnUrls` (development only). The `Test` provider shows a fake payment page in the storefront (`/pay/test/{token}`) so the flow can be tried without a merchant account.
+
+Data model (migration `AddStoreCardPayments`): card settings on `StoreSettings`; `PaymentReference`, `PaymentAttempts`, `PaymentResponseCode`, `PaidAt`, `SaveCardOnPayment` on `OnlineOrders`.
+
 ## Open items
 
+- Per-tenant social client ids: today the Google/Microsoft/Apple client ids are platform-wide, which needs every storefront origin registered with the provider. Letting each tenant configure its own provider apps is a follow-up.
+- Email/password sign-in and shopper account recovery for people without a social account.
+- Charging a saved card without the bank page (merchant-initiated) and 3-D Secure exemptions.
 - Public storefront web application (host-based tenant resolution, catalog, cart, checkout) consuming the public API.
 - Production `IDomainRegistrarService` (Azure App Service Domains/Azure DNS or another registrar) and certificate provisioning; today `MockDomainRegistrarService` is registered.
 - Production image store (blob storage with CDN) behind `IStoreImageStorage`; today images are stored on local disk.
-- Online card payment for store customers using the tenant's own merchant account.
+- Refunds from the admin panel (today the tenant refunds from the Redsys back-office) and e-mail receipts.
 - E-mail notifications at 80%/100% of the traffic limit, on suspension and on order events.
 - VAT lines and fiscal invoices for add-on charges (the subscription invoice PDF shows the total only).
 - Sharing the traffic meter across several API replicas (counters are per instance and flushed to the database).

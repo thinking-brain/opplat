@@ -29,7 +29,7 @@ public class ProductGroupService : BaseService<ProductGroup, int>, IProductGroup
 
     public override async Task<ServiceResponse<ProductGroup>> Get(int id)
     {
-        var repo = base._repo as IProductGroupRepository;
+        var repo = (IProductGroupRepository)_repo;
         var entity = await repo.GetWithClassification(id);
         return new ServiceResponse<ProductGroup>
         {
@@ -41,8 +41,8 @@ public class ProductGroupService : BaseService<ProductGroup, int>, IProductGroup
 
     public override async Task<ServiceResponse<ProductGroup>> List(int? page, int? itemsPerPage)
     {
-        var repo = base._repo as IProductGroupRepository;
-        var list = await repo?.ListWithClassification();
+        var repo = (IProductGroupRepository)_repo;
+        var list = await repo.ListWithClassification();
         var result = new ServiceResponse<ProductGroup>
         {
             Status = ServiceStatus.Ok,
@@ -66,7 +66,7 @@ public class ProductService : BaseService<Product, string>, IProductService
 
     public override async Task<ServiceResponse<Product>> Get(string id)
     {
-        var repo = base._repo as IProductRepository;
+        var repo = (IProductRepository)_repo;
         var entity = await repo.GetWithGroup(id);
         return new ServiceResponse<Product>
         {
@@ -78,7 +78,7 @@ public class ProductService : BaseService<Product, string>, IProductService
 
     public override async Task<ServiceResponse<Product>> List(int? page, int? itemsPerPage)
     {
-        var repo = base._repo as IProductRepository;
+        var repo = (IProductRepository)_repo;
         var list = await repo.ListWithGroup();
         var result = new ServiceResponse<Product>
         {

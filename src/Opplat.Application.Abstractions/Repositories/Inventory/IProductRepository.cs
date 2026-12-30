@@ -11,11 +11,11 @@ public interface IProductClassificationRepository : IRepository<ProductClassific
 public interface IProductGroupRepository : IRepository<ProductGroup>
 {
     Task<IEnumerable<ProductGroup>> ListWithClassification();
-    Task<ProductGroup> GetWithClassification(int id);
+    Task<ProductGroup?> GetWithClassification(int id);
 }
 
 public interface IProductRepository : IRepository<Product>
 {
     Task<IEnumerable<Product>> ListWithGroup();
-    Task<Product> GetWithGroup(string id);
+    Task<Product?> GetWithGroup(string id);
 }

@@ -69,6 +69,9 @@ public sealed class MockPaymentGatewayService(
             DateTime.UtcNow.Add(interval == BillingInterval.Annual ? TimeSpan.FromDays(365) : TimeSpan.FromDays(30)),
             $"local_invoice_{Guid.NewGuid():N}"));
 
+    public Task<PaymentGatewayResult> ChargeAsync(string subscriptionId, decimal amount, string currency, string description, CancellationToken cancellationToken = default) =>
+        Task.FromResult(new PaymentGatewayResult(true, $"local_invoice_{Guid.NewGuid():N}"));
+
     public async Task<byte[]?> DownloadInvoicePdfAsync(string invoiceId, CancellationToken cancellationToken = default)
     {
         var invoice = await dbContext.SubscriptionInvoices

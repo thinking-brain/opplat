@@ -13,7 +13,7 @@ public class InventoryRepository(DbContext db, ILogger<IInventoryRepository> log
             .Include(m => m.Storage)
             .Include(m => m.Product)
             .SingleOrDefaultAsync(m => m.StorageId == storageId && m.ProductId == productId);
-        return data;
+        return data!;
     }
 
     public async Task<IEnumerable<ProductInventory>> GetByStorage(Guid id)

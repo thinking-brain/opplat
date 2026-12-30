@@ -41,10 +41,10 @@ public class BaseService<T, K> where T : IEntity
 
     public virtual async Task<ServiceResponse<T>> Get(K id)
     {
-        object idForSearch = id;
-        if (id is string)
+        object idForSearch = id!;
+        if (id is string stringId)
         {
-            idForSearch = new Guid(id as string);
+            idForSearch = new Guid(stringId);
         }
         var entity = await _repo.Find(idForSearch);
         if (entity != null)
@@ -125,10 +125,10 @@ public class BaseService<T, K> where T : IEntity
 
     public virtual async Task<ServiceResponse<T>> Delete(K id, string user)
     {
-        object idForSearch = id;
-        if (id is string)
+        object idForSearch = id!;
+        if (id is string stringId)
         {
-            idForSearch = new Guid(id as string);
+            idForSearch = new Guid(stringId);
         }
         var response = await _repo.Delete(idForSearch);
         var result = new ServiceResponse<T>

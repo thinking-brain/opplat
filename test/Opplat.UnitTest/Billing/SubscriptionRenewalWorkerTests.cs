@@ -203,5 +203,6 @@ public sealed class SubscriptionRenewalWorkerTests
         public Task<PaymentGatewayResult> ChangeSubscriptionPriceAsync(string subscriptionId, string priceId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<PaymentGatewayPortalResult> CreateBillingPortalSessionAsync(string customerId, string returnUrl, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<byte[]?> DownloadInvoicePdfAsync(string invoiceId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<PaymentGatewayResult> ChargeAsync(string subscriptionId, decimal amount, string currency, string description, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 }

@@ -58,6 +58,11 @@ public sealed class CreateProductMovementCommandHandler(
 
         var unit = UnitOfMeasurementHelper.GetByAbbreviation(request.Unit);
         var productUnit = UnitOfMeasurementHelper.GetByAbbreviation(product.Unit);
+        if (unit is null || productUnit is null)
+        {
+            return InventoryCommandResult.From(false, "Unit not found.");
+        }
+
         var adjustedAmount = request.Quantity * (productUnit.CovertionFactor / unit.CovertionFactor);
         var movement = new ProductMovement
         {

@@ -25,6 +25,11 @@ const createAxiosClient = (baseURL: string, _tenantScoped = true): AxiosInstance
 
   client.interceptors.request.use(
     async (config: InternalAxiosRequestConfig) => {
+      // With the JSON default, axios would serialize FormData to JSON; unset it so the browser adds the multipart boundary.
+      if (config.data instanceof FormData) {
+        config.headers?.delete('Content-Type');
+      }
+
       const oidcUser = await getOidcUser();
       const accessToken = oidcUser?.access_token;
       if (accessToken) {

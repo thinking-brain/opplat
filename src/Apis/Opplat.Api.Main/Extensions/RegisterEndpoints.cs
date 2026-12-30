@@ -6,6 +6,7 @@ using Opplat.Api.Inventory.Endpoints;
 using Opplat.Api.Invoicing.Endpoints;
 using Opplat.Api.Pos.Endpoints;
 using Opplat.Api.Sales.Endpoints;
+using Opplat.Api.Store.Endpoints;
 
 namespace Opplat.Api.Main.Extensions;
 
@@ -21,5 +22,6 @@ public static class RegisterEndpoints
         app.MapPosEndpoints();
         app.MapSalesEndpoints();
         app.MapCatalogEndpoints();
+        app.MapStoreEndpoints();
     }
 }

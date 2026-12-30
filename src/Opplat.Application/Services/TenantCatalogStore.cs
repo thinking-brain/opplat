@@ -263,11 +263,11 @@ public sealed class TenantCatalogStore : IMultiTenantStore<AppTenantInfo>
             _memoryCache.Set(CentralCatalogCacheKey, catalog, _cacheLifetime);
             return catalog.Select(CloneTenant).ToList();
         }
-        catch (NpgsqlException ex)
+        catch (NpgsqlException)
         {
             return null;
         }
-        catch (InvalidOperationException ex)
+        catch (InvalidOperationException)
         {
             return null;
         }

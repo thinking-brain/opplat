@@ -23,7 +23,7 @@ public class InventoryService: BaseService<ProductInventory, string>, IInventory
 
     public async Task<ServiceResponse<ProductInventory>> GetByStorage(Guid storageId)
     {
-        IEnumerable<ProductInventory> list = await (_repo as IInventoryRepository).GetByStorage(storageId);
+        IEnumerable<ProductInventory> list = await ((IInventoryRepository)_repo).GetByStorage(storageId);
         var result = new ServiceResponse<ProductInventory>
         {
             Status = ServiceStatus.Ok,

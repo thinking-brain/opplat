@@ -36,6 +36,7 @@
     <ProjectReference Include="..\Opplat.Api.Invoicing\Opplat.Api.Invoicing.csproj" />
     <ProjectReference Include="..\Opplat.Api.Pos\Opplat.Api.Pos.csproj" />
     <ProjectReference Include="..\Opplat.Api.Sales\Opplat.Api.Sales.csproj" />
+    <ProjectReference Include="..\Opplat.Api.Store\Opplat.Api.Store.csproj" />
     <ProjectReference Include="..\Opplat.Api.Account\Opplat.Api.Account.csproj" />
     <ProjectReference Include="..\Opplat.Api.Admin\Opplat.Api.Admin.csproj" />
   </ItemGroup>

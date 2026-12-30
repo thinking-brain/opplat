@@ -7,14 +7,14 @@ namespace Opplat.Infrastructure.Services;
 
 public class LicenseResponse
 {
-    public bool Status {get;set;}
-    public License? License {get;set;}
-    public string Message {get;set;} = String.Empty;
+    public bool Status { get; set; }
+    public License? License { get; set; }
+    public string Message { get; set; } = String.Empty;
 }
 
-public class LicenseService
+public class LicenseService(DbContext db)
 {
-    private readonly DbContext _db;
+    private readonly DbContext _db = db;
     // private readonly IWebHostEnvironment _env;
 
     // public LicenseService(OpplatDbContext context, IWebHostEnvironment enviroment)
@@ -28,7 +28,7 @@ public class LicenseService
         var license = await _db.Set<License>().FirstOrDefaultAsync();
         if (license == null)
         {
-            return new LicenseResponse { Status = false, Message = "The application does not have an active license."};
+            return new LicenseResponse { Status = false, Message = "The application does not have an active license." };
         }
         // TODO: Re-enable LicenceChecker when package is available
         // var path = _env.ContentRootPath;
@@ -46,16 +46,16 @@ public class LicenseService
         // }
         if (license.ExpirationDate < DateTime.Now.AddDays(15))
         {
-            return new LicenseResponse { Status = false, Message = "Your license has expired. Contact the administrator."};
+            return new LicenseResponse { Status = false, Message = "Your license has expired. Contact the administrator." };
         }
-        return new LicenseResponse { Status = true, License = license, Message = "License is valid."};
+        return new LicenseResponse { Status = true, License = license, Message = "License is valid." };
     }
 
     // public async Task<LicenseResponse> AddLicense(IFormFile licence)
     // {
     //     // TODO: Re-enable LicenceChecker when package is available
     //     return new LicenseResponse { Status = false, Message = "License functionality temporarily disabled during upgrade."};
-        
+
     //     // License newLicence;
     //     // var path = _env.ContentRootPath;
     //     // System.IO.File.Delete(Path.Combine(path, "licencia.lic"));

@@ -1227,6 +1227,504 @@ namespace Opplat.Infrastructure.Persistance.Migrations.Main
                     b.ToTable("Toppings");
                 });
 
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.OnlineOrder", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<string>("BillingAddress")
+                        .HasMaxLength(1100)
+                        .HasColumnType("character varying(1100)");
+
+                    b.Property<string>("BillingName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("BillingTaxId")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("CustomerEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("CustomerPhone")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<long>("Number")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Number"));
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("PaymentAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("PaymentReference")
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<string>("PaymentResponseCode")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<string>("PublicToken")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ReservedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("SaveCardOnPayment")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ShippingAddress")
+                        .HasMaxLength(1100)
+                        .HasColumnType("character varying(1100)");
+
+                    b.Property<Guid?>("ShopCustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.HasIndex("PaymentReference")
+                        .IsUnique();
+
+                    b.HasIndex("PublicToken")
+                        .IsUnique();
+
+                    b.HasIndex("ShopCustomerId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("OnlineOrders", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.OnlineOrderLine", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<Guid>("OnlineOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProductForSaleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("TaxRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.HasIndex("OnlineOrderId");
+
+                    b.ToTable("OnlineOrderLines", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.ShopCustomer", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("PictureUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("ShopCustomers", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.ShopCustomerAddress", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Company")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("CountryCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("Line1")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Line2")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("PostalCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("RecipientName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Region")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("ShopCustomerId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("ShopCustomerId", "Kind");
+
+                    b.ToTable("ShopCustomerAddresses", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.ShopCustomerIdentity", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("ShopCustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasIndex("ShopCustomerId");
+
+                    b.HasIndex("Provider", "Subject")
+                        .IsUnique();
+
+                    b.ToTable("ShopCustomerIdentities", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.ShopCustomerPaymentMethod", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<string>("Brand")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("ExpMonth")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ExpYear")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("HolderName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Last4")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ProviderToken")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("ShopCustomerId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("ShopCustomerId", "Provider", "ProviderToken")
+                        .IsUnique();
+
+                    b.ToTable("ShopCustomerPaymentMethods", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.ShopCustomerTaxProfile", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<string>("CountryCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<bool>("IsBusiness")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LegalName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("ShopCustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TaxId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasIndex("ShopCustomerId")
+                        .IsUnique();
+
+                    b.ToTable("ShopCustomerTaxProfiles", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.StockReservation", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("InventoryProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OnlineOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(14, 3)
+                        .HasColumnType("numeric(14,3)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasIndex("OnlineOrderId");
+
+                    b.HasIndex("InventoryProductId", "Status", "ExpiresAt");
+
+                    b.ToTable("StockReservations", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.StoreProduct", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("MaxPerOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ProductForSaleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PublicDescription")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasIndex("ProductForSaleId")
+                        .IsUnique();
+
+                    b.ToTable("StoreProducts", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.StoreProductImage", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<string>("AltText")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid>("StoreProductId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("StoreProductId");
+
+                    b.ToTable("StoreProductImages", (string)null);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.StoreSettings", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<string>("BankTransferInstructions")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("CardProvider")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("None");
+
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ContactPhone")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("IsOpen")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PickupInstructions")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("RedsysMerchantCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<bool>("RedsysProduction")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("RedsysSecretProtected")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("RedsysTerminal")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.Property<int>("ReservationHours")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("StorageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("StoreName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.ToTable("StoreSettings", (string)null);
+                });
+
             modelBuilder.Entity("Opplat.Domain.Models.User", b =>
                 {
                     b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
@@ -1643,6 +2141,100 @@ namespace Opplat.Infrastructure.Persistance.Migrations.Main
                     b.Navigation("Sale");
                 });
 
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.OnlineOrder", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Store.ShopCustomer", null)
+                        .WithMany()
+                        .HasForeignKey("ShopCustomerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.OnlineOrderLine", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Store.OnlineOrder", "Order")
+                        .WithMany("Lines")
+                        .HasForeignKey("OnlineOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.ShopCustomerAddress", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Store.ShopCustomer", "ShopCustomer")
+                        .WithMany("Addresses")
+                        .HasForeignKey("ShopCustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ShopCustomer");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.ShopCustomerIdentity", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Store.ShopCustomer", "ShopCustomer")
+                        .WithMany("Identities")
+                        .HasForeignKey("ShopCustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ShopCustomer");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.ShopCustomerPaymentMethod", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Store.ShopCustomer", "ShopCustomer")
+                        .WithMany("PaymentMethods")
+                        .HasForeignKey("ShopCustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ShopCustomer");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.ShopCustomerTaxProfile", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Store.ShopCustomer", "ShopCustomer")
+                        .WithOne("TaxProfile")
+                        .HasForeignKey("Opplat.Domain.Entities.Store.ShopCustomerTaxProfile", "ShopCustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ShopCustomer");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.StockReservation", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Store.OnlineOrder", "Order")
+                        .WithMany("Reservations")
+                        .HasForeignKey("OnlineOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.StoreProduct", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Sales.ProductForSale", null)
+                        .WithMany()
+                        .HasForeignKey("ProductForSaleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.StoreProductImage", b =>
+                {
+                    b.HasOne("Opplat.Domain.Entities.Store.StoreProduct", "StoreProduct")
+                        .WithMany("Images")
+                        .HasForeignKey("StoreProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StoreProduct");
+                });
+
             modelBuilder.Entity("Opplat.Domain.Entities.Inventory.ProductClassification", b =>
                 {
                     b.Navigation("Groups");
@@ -1696,6 +2288,29 @@ namespace Opplat.Infrastructure.Persistance.Migrations.Main
             modelBuilder.Entity("Opplat.Domain.Entities.Sales.SalePayment", b =>
                 {
                     b.Navigation("Attempts");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.OnlineOrder", b =>
+                {
+                    b.Navigation("Lines");
+
+                    b.Navigation("Reservations");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.ShopCustomer", b =>
+                {
+                    b.Navigation("Addresses");
+
+                    b.Navigation("Identities");
+
+                    b.Navigation("PaymentMethods");
+
+                    b.Navigation("TaxProfile");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Store.StoreProduct", b =>
+                {
+                    b.Navigation("Images");
                 });
 #pragma warning restore 612, 618
         }

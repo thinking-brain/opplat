@@ -31,7 +31,7 @@ var keycloak = builder.AddContainer("keycloak", "quay.io/keycloak/keycloak", "26
     .WithVolume("opplat-keycloak-data", "/opt/keycloak/data")
     .WithContainerRuntimeArgs("--label", "com.docker.compose.project=opplat");
 
-var mainApi = builder.AddProject(
+var mainApi = builder.AddDotnetProject(
         "main-api",
         RepoPath("src", "Apis", "Opplat.Api.Main", "Opplat.Api.Main.csproj"),
         ConfigureProjectDefaults)
@@ -129,14 +129,14 @@ static async Task ConfigureTenantAwareApiEnvironmentAsync(
         await BuildDatabaseConnectionStringAsync(postgres, mainDatabaseName, null, context.CancellationToken);
 }
 
-static async Task ConfigureAdminApiEnvironmentAsync(
-    EnvironmentCallbackContext context,
-    IResourceWithConnectionString postgres,
-    string databaseName)
-{
-    context.EnvironmentVariables["ConnectionStrings__DefaultConnection"] =
-        await BuildDatabaseConnectionStringAsync(postgres, databaseName, null, context.CancellationToken);
-}
+// static async Task ConfigureAdminApiEnvironmentAsync(
+//     EnvironmentCallbackContext context,
+//     IResourceWithConnectionString postgres,
+//     string databaseName)
+// {
+//     context.EnvironmentVariables["ConnectionStrings__DefaultConnection"] =
+//         await BuildDatabaseConnectionStringAsync(postgres, databaseName, null, context.CancellationToken);
+// }
 
 static async Task<string> BuildDatabaseConnectionStringAsync(
     IResourceWithConnectionString resource,

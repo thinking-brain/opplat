@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Opplat.Application.Dtos;
 using Opplat.Application.Features.Sales.Common;
 using Opplat.Application.Features.Sales.CostTabs;
+using Opplat.Application.Features.Sales.Products;
 using Opplat.Application.Features.Sales.ProductTags;
 using Opplat.Application.Features.Sales.Sales;
 using Opplat.Application.Features.Sales.Toppings;
@@ -22,9 +23,48 @@ public static class SalesEndpoints
             return Results.Ok(result);
         }).RequireAuthorization();
 
+        MapProducts(sales);
         MapToppings(sales);
         MapProductTags(sales);
         MapCostTabs(sales);
+    }
+
+    private static void MapProducts(RouteGroupBuilder sales)
+    {
+        sales.MapGet("/products", async ([FromServices] IMediator mediator) =>
+        {
+            var result = await mediator.Send(new ListProductsQuery());
+            return Results.Ok(result);
+        });
+
+        sales.MapPost("/products", async (ProductForSaleInput product, [FromServices] IMediator mediator, HttpContext httpContext) =>
+        {
+            var result = await mediator.Send(new CreateProductCommand(product, GetCurrentUser(httpContext)));
+            return BuildResponse(result);
+        });
+
+        sales.MapPut("/products", async (ProductForSaleInput product, [FromServices] IMediator mediator, HttpContext httpContext) =>
+        {
+            var result = await mediator.Send(new UpdateProductCommand(product, GetCurrentUser(httpContext)));
+            return BuildResponse(result);
+        });
+
+        sales.MapPost("/products/upload-image", async (
+            IFormFile file, [FromForm] Guid id, [FromServices] IMediator mediator, HttpContext httpContext, CancellationToken ct) =>
+        {
+            await using var stream = file.OpenReadStream();
+            using var buffer = new MemoryStream((int)file.Length);
+            await stream.CopyToAsync(buffer, ct);
+            var result = await mediator.Send(
+                new UploadProductImageCommand(id, buffer.ToArray(), file.ContentType, GetCurrentUser(httpContext)), ct);
+            return BuildResponse(result);
+        }).DisableAntiforgery();
+
+        sales.MapDelete("/products", async ([FromQuery] string id, [FromServices] IMediator mediator, HttpContext httpContext) =>
+        {
+            var result = await mediator.Send(new DeleteProductCommand(id, GetCurrentUser(httpContext)));
+            return BuildResponse(result);
+        });
     }
 
     private static void MapToppings(RouteGroupBuilder sales)

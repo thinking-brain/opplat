@@ -31,11 +31,7 @@ export const productsApi = {
     const formData = new FormData();
     formData.append('id', id);
     formData.append('file', file);
-    const response = await salesAxiosClient.post<ResponseDto>('/sales/Products/upload-image', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+    const response = await salesAxiosClient.post<ResponseDto>('/sales/Products/upload-image', formData);
     return response.data;
   },
 };

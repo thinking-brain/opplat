@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CreditCard, Receipt, XCircle } from 'lucide-react';
+import { CreditCard, Receipt, Store, XCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { billingApi } from '../api/billing.api';
 import type { SubscriptionPaymentHistoryItem, TenantSubscriptionDetails } from '../types';
@@ -70,6 +70,10 @@ export const BillingPage = () => {
         <Link to="/billing/payment-methods" className="flex items-center gap-3 rounded border bg-white p-5 text-left shadow-sm hover:border-blue-500">
           <CreditCard className="text-blue-600" />
           <span><strong className="block">Métodos de pago</strong><span className="text-sm text-gray-600">Añade, cambia o elimina tus tarjetas guardadas.</span></span>
+        </Link>
+        <Link to="/store" className="flex items-center gap-3 rounded border bg-white p-5 text-left shadow-sm hover:border-blue-500">
+          <Store className="text-blue-600" />
+          <span><strong className="block">Tienda online</strong><span className="text-sm text-gray-600">Plan de tráfico, dominio y cargos adicionales de la tienda.</span></span>
         </Link>
         <button onClick={() => void cancelSubscription()} className="flex items-center gap-3 rounded border bg-white p-5 text-left shadow-sm hover:border-red-500">
           <XCircle className="text-red-600" />

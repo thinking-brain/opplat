@@ -25,6 +25,9 @@ using Opplat.Api.Main.Extensions;
 using Opplat.Api.Admin.Extensions;
 using Opplat.Api.Common.Extensions;
 using System.Text.Json.Serialization;
+using Opplat.Api.Store.Endpoints;
+using Opplat.Api.Store.Auth;
+using Opplat.Api.Store.Payments;
 
 var builder = WebApplication.CreateBuilder(args);
 var authSection = builder.Configuration.GetSection(AuthOptions.SectionName);
@@ -169,6 +172,9 @@ builder.Services.AddAdminDatabase(builder.Configuration);
 builder.Services.AddAdminInfrastructure(builder.Configuration);
 builder.Services.AddInvoicingInfrastructure(builder.Configuration);
 builder.Services.AddPosInfrastructure(builder.Configuration);
+builder.Services.AddStoreRateLimiting();
+builder.Services.AddShopCustomerAuthentication(builder.Configuration);
+builder.Services.AddStorePayments(builder.Configuration);
 
 var app = builder.Build();
 
@@ -203,6 +209,7 @@ app.MapScalarApiReference("/docs", options =>
 });
 
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseMiddleware<TenantValidationMiddleware>();
 app.UseAuthorization();
 

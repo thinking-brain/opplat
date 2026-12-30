@@ -11,6 +11,7 @@ import {
   X,
   FileText,
   CreditCard,
+  Store,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { hasAnyRole } from '../auth/roles';
@@ -30,6 +31,7 @@ const navItems: NavItem[] = [
   { label: 'Sell', path: '/sell', icon: <ShoppingCart size={20} /> },
   { label: 'TPV', path: '/pos', icon: <CreditCard size={20} /> },
   { label: 'Facturas', path: '/invoices', icon: <FileText size={20} /> },
+  { label: 'Tienda online', path: '/store', icon: <Store size={20} />, requiredRoles: appConfig.accessControl.tenantUserManagementRoles },
   { label: 'Inventory', path: '/inventory', icon: <Warehouse size={20} /> },
   { label: 'Almacenes', path: '/inventory/warehouses', icon: <Warehouse size={20} /> },
   { label: 'Clasificaciones', path: '/inventory/classifications', icon: <Tag size={20} /> },

@@ -12,7 +12,7 @@ public class RepositoryResponse
 public interface IRepository<TEntity> where TEntity: IEntity
 {
 
-    Task<TEntity> Find(object id);
+    Task<TEntity?> Find(object id);
     Task<IEnumerable<TEntity>> List(int page = 0, int pageSize = 0);
     IQueryable<TEntity> Query();
     Task<RepositoryResponse> Create(TEntity entity);

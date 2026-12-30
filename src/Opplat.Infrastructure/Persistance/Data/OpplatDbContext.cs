@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SalesEntities = Opplat.Domain.Entities.Sales;
 using InvoicingEntities = Opplat.Domain.Entities.Invoicing;
 using InventoryEntities = Opplat.Domain.Entities.Inventory;
+using StoreEntities = Opplat.Domain.Entities.Store;
 using Opplat.Domain.Models;
 using Finbuckle.MultiTenant.EntityFrameworkCore.Extensions;
 
@@ -33,6 +34,7 @@ public class OpplatDbContext(
                 t.Namespace.StartsWith("Opplat.Infrastructure.Persistance.Configurations.Sales") ||
                 t.Namespace.StartsWith("Opplat.Infrastructure.Persistance.Configurations.Invoicing") ||
                 t.Namespace.StartsWith("Opplat.Infrastructure.Persistance.Configurations.Inventory") ||
+                t.Namespace.StartsWith("Opplat.Infrastructure.Persistance.Configurations.Store") ||
                 t.Namespace.StartsWith("Opplat.Infrastructure.Persistance.Configurations.Core")));
     }
     
@@ -83,4 +85,19 @@ public class OpplatDbContext(
     public DbSet<InventoryEntities.Storage> Storages { get; set; }
     public DbSet<InventoryEntities.ProductMovement> ProductMovements { get; set; }
     public DbSet<InventoryEntities.ProductInventory> Inventories { get; set; }
+
+    // Online store entities
+    public DbSet<StoreEntities.StoreSettings> StoreSettings { get; set; }
+    public DbSet<StoreEntities.StoreProduct> StoreProducts { get; set; }
+    public DbSet<StoreEntities.StoreProductImage> StoreProductImages { get; set; }
+    public DbSet<StoreEntities.OnlineOrder> OnlineOrders { get; set; }
+    public DbSet<StoreEntities.OnlineOrderLine> OnlineOrderLines { get; set; }
+    public DbSet<StoreEntities.StockReservation> StockReservations { get; set; }
+
+    // Online store shoppers (per tenant database, separate from Opplat users)
+    public DbSet<StoreEntities.ShopCustomer> ShopCustomers { get; set; }
+    public DbSet<StoreEntities.ShopCustomerIdentity> ShopCustomerIdentities { get; set; }
+    public DbSet<StoreEntities.ShopCustomerTaxProfile> ShopCustomerTaxProfiles { get; set; }
+    public DbSet<StoreEntities.ShopCustomerAddress> ShopCustomerAddresses { get; set; }
+    public DbSet<StoreEntities.ShopCustomerPaymentMethod> ShopCustomerPaymentMethods { get; set; }
 }

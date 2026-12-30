@@ -20,6 +20,8 @@ export default defineConfig(({ mode }) => {
       port: Number(env.PORT || env.VITE_PORT || '3200'),
       strictPort: runningInAspire,
       open: !runningInAspire,
+      // Store subdomains (e.g. company1.shop.opplat.local) are served by this same dev server.
+      allowedHosts: ['.opplat.local'],
       proxy: {
         '/admin': proxyOptions,
         '/public': proxyOptions,
