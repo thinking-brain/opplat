@@ -2,6 +2,8 @@
 
 Multi-platform business management system for café and restaurant operations. Opplat provides comprehensive tools for managing sales, inventory, cash register operations, and multi-location business workflows with multi-tenant architecture.
 
+See the [features list](docs/FEATURES-ROADMAP.md) for what is built and what is planned.
+
 ## Tech Stack
 
 - **Backend**: ASP.NET Core net10.0, Entity Framework Core, PostgreSQL, SignalR, OIDC Bearer auth, dedicated admin BFF/API, Finbuckle.MultiTenant
