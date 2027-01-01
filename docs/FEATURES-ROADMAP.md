@@ -23,7 +23,7 @@ Priority: P0 blocker or legal, P1 core value, P2 differentiator, P3 later. Effor
 - [x] [Inventory](features/inventory.md): warehouses, stock and movements.
 - [x] [Point of sale](features/point-of-sale.md): counter sales, shifts and Z report.
 - [x] [Invoicing](features/invoicing.md): full and simplified invoices, PDF and email.
-- [x] [Verifactu fiscal records](features/verifactu-records.md): chained records and QR (not yet sent to AEAT).
+- [x] [Verifactu fiscal records](features/verifactu-records.md): chained records and QR (AEAT submission: see #9).
 
 ### Online store
 - [x] [Online store add-on](features/online-store-addon.md): publish products, manage domains and orders.
@@ -36,8 +36,8 @@ Priority: P0 blocker or legal, P1 core value, P2 differentiator, P3 later. Effor
 "Partial" means some of it already exists.
 
 ### Phase 0: legal compliance
-- [ ] [#1 Onboarding and business profile](features/01-onboarding-business-profile.md): guided setup and one business profile. Partial · P0 · M
-- [ ] [#9 AEAT Verifactu submission](features/09-verifactu-submission.md): send fiscal records to the tax agency. Partial · P0 · L
+- [x] [#1 Onboarding and business profile](features/01-onboarding-business-profile.md): guided setup and one business profile. Partial · P0 · M
+- [x] [#9 AEAT Verifactu submission](features/09-verifactu-submission.md): send fiscal records to the tax agency. Partial · P0 · L
 - [ ] [#10 Rectifying invoices](features/10-rectifying-invoices.md): correct or replace issued invoices. Partial · P0 · M
 
 ### Phase 1: daily operations

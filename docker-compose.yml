@@ -71,6 +71,8 @@ services:
       - Auth__MetadataAddress=${AUTH__METADATA_ADDRESS:-http://keycloak:8180/realms/${KEYCLOAK_REALM:-opplat}/.well-known/openid-configuration}
       - Auth__Audience=${AUTH__AUDIENCE:-opplat-api}
       - Auth__ClientIdClient=${AUTH__CLIENT_ID_CLIENT:-opplat-client}
+      # Encrypted tenant secrets (AEAT certificates, store merchant keys) need a key ring that survives redeploys.
+      - DataProtection__KeysPath=/var/opplat/keys
       - Finbuckle__MultiTenant__Stores__ConfigurationStore__Tenants__0__Id=mojocafe
       - Finbuckle__MultiTenant__Stores__ConfigurationStore__Tenants__0__Identifier=mojocafe
       - Finbuckle__MultiTenant__Stores__ConfigurationStore__Tenants__0__Name=MojoCafe
@@ -83,6 +85,8 @@ services:
       - Finbuckle__MultiTenant__Stores__ConfigurationStore__Tenants__2__Identifier=test
       - Finbuckle__MultiTenant__Stores__ConfigurationStore__Tenants__2__Name=Test
       - Finbuckle__MultiTenant__Stores__ConfigurationStore__Tenants__2__ConnectionString=Host=postgres,5432;Database=opplat-test;Username=postgres;Password=${POSTGRES_PASSWORD:-Admin123*}
+    volumes:
+      - dataprotection_keys:/var/opplat/keys
     healthcheck:
       test:
         [
@@ -281,6 +285,8 @@ services:
 
 volumes:
   postgres_data:
+    driver: local
+  dataprotection_keys:
     driver: local
 
 networks:

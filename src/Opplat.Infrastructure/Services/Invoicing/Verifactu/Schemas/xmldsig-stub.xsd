@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Minimal stand-in for the W3C XMLDSig schema imported by SuministroInformacion.xsd.
+     VERI*FACTU records are sent unsigned, so only the optional ds:Signature reference has to resolve. -->
+<schema xmlns="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.w3.org/2000/09/xmldsig#" elementFormDefault="qualified">
+	<element name="Signature">
+		<complexType>
+			<sequence>
+				<any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+			</sequence>
+			<anyAttribute processContents="skip"/>
+		</complexType>
+	</element>
+</schema>

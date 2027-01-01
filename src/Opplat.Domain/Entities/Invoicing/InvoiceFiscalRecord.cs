@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Opplat.Domain.Entities.Invoicing;
 
 public enum FiscalSubmissionMode
@@ -13,13 +15,21 @@ public enum FiscalSubmissionStatus
     Pending,
     Submitted,
     Accepted,
-    Rejected
+    Rejected,
+    AcceptedWithErrors
+}
+
+public enum FiscalRecordType
+{
+    Alta,
+    Anulacion
 }
 
 public sealed class InvoiceFiscalRecord : BaseEntity
 {
     public Guid InvoiceId { get; set; }
 
+    [JsonIgnore]
     public Invoice? Invoice { get; set; }
 
     /// <summary>Position in the issuer's hash chain; assigned under a lock so it is gapless.</summary>
@@ -42,6 +52,8 @@ public sealed class InvoiceFiscalRecord : BaseEntity
 
     public string? SoftwareLicenseId { get; set; }
 
+    public FiscalRecordType RecordType { get; set; }
+
     public FiscalSubmissionMode SubmissionMode { get; set; }
 
     public FiscalSubmissionStatus SubmissionStatus { get; set; }
@@ -51,6 +63,11 @@ public sealed class InvoiceFiscalRecord : BaseEntity
     public DateTime? AeatSubmittedAtUtc { get; set; }
 
     public string? AeatResponseRaw { get; set; }
+
+    public int? AeatErrorCode { get; set; }
+
+    /// <summary>Set when a record AEAT rejected is queued again, so it is sent as a "subsanación".</summary>
+    public bool ResubmittedAfterRejection { get; set; }
 
     public string? QrCodePayload { get; set; }
 

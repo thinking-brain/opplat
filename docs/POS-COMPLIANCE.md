@@ -27,7 +27,7 @@ Invoice type is chosen by `DefaultInvoiceTypeResolver`:
 
 ## 2. Spain: VERI*FACTU (RD 1007/2023, Orden HAC/1177/2024)
 
-Deadlines (AEAT note, RDL 15/2025): systems must be adapted before **2027-01-01** for corporate-tax taxpayers and before **2027-07-01** for everyone else. The Ministry announced on 2026-10-05 that a further extension is expected, so no date is hardcoded.
+Deadline: [RDL 43/2026](https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24701), validated on 2026-12-22, moved it for all taxpayers to the end of the last e-invoicing period of RD 238/2026 (reported as **2028-10-06**), so no date is hardcoded.
 
 | Requirement | How it is met | Code | Test | Status |
 |---|---|---|---|---|
@@ -39,11 +39,11 @@ Deadlines (AEAT note, RDL 15/2025): systems must be adapted before **2027-01-01*
 | Issuer NIF identifies the record, not the customer | `InvoiceFiscalRecord.IssuerTaxId` from tenant settings; QR now uses it (it used the customer's before) | `VerifactuFiscalizationProvider` | `CompleteSale_WithCash_IssuesSimplifiedVerifactuInvoice` | ✅ |
 | QR: URL with `nif`, `numserie`, `fecha`, `importe`; ISO/IEC 18004, level M; 30–40 mm; legend "VERI*FACTU" | `VerifactuQrCodeBuilder` (production and test URLs); ticket prints the QR at 99 pt (≈35 mm) with the legend | `VerifactuQrCodeBuilder`, `InvoicePdfRenderer` | `QrPayload_UsesIssuerNifAndAeatParameters` | ✅ (verify printed size on the real ticket printer) |
 | Records are not altered after issue | Issued invoices cannot be cancelled through the old flag-flip (`CancelInvoiceCommand` now refuses); POS voids only unpaid drafts | `CancelInvoiceCommandHandler`, `VoidSaleCommandHandler` | covered by handler logic | 🟡 add a database/EF guard against updates and deletes |
-| Real-time submission to AEAT (VERI*FACTU mode) | Records are created `Pending` and queued for `VerifactuSubmissionWorker` (outbox with retries and `SKIP LOCKED`) | `VerifactuSubmissionWorker` | `VerifactuWorkerOutboxTests` | 🔴 `VerifactuSubmissionClient` still throws `NotImplementedException`: XML RegistroAlta, SOAP + mTLS with the tenant's certificate, response handling and wait-time are missing |
-| Anulación records (erroneously generated invoices) | Hash calculation exists; record type, XML and flow do not | `ComputeAnulacion` | hash test only | 🔴 |
+| Real-time submission to AEAT (VERI*FACTU mode) | Records are created `Pending`; `VerifactuSubmissionWorker` sends each tenant's records in chain order over SOAP with the tenant's certificate, honouring AEAT's wait time | `VerifactuSubmissionService`, `VerifactuXmlBuilder` | `VerifactuSubmissionTests`, `VerifactuXmlBuilderTests` | 🟡 not yet tested against AEAT pre-production |
+| Anulación records (erroneously generated invoices) | Hash, XML and submission exist; no flow creates the record | `VerifactuXmlBuilder` | `Cancellation_IsSchemaValid` | 🟡 |
 | Refunds / returns | Must be a rectifying invoice **R5** (simplified), not a deletion | none yet | none | 🔴 |
 | Full invoice requested after a ticket was issued | Must be **F3** substituting the F2 | none yet | none | 🔴 (at the till the customer can already ask for F1 before paying) |
-| Software identification block (`SistemaInformatico`: producer NIF, name, 2-char id, version, installation number) and producer's responsible declaration | Name/version/licence stored on each record; the formal block, declaration and per-tenant installation number are not | `InvoiceFiscalRecord` | none | 🔴 |
+| Software identification block (`SistemaInformatico`: producer NIF, name, 2-char id, version, installation number) and producer's responsible declaration | The block is sent with every record; the declaration is a [draft](features/verifactu-declaracion-responsable.md) | `VerifactuXmlBuilder` | `VerifactuXmlBuilderTests` | 🟡 |
 | Event log | Required only in the non-VERI*FACTU mode; the POS targets VERI*FACTU mode | n/a | n/a | n/a |
 | Retention | Records and invoices are never deleted by the application; keep at least 6 years (Código de Comercio art. 30; tax limitation period 4 years) | n/a | n/a | 🟡 backup/retention policy to define |
 
@@ -86,9 +86,9 @@ Test: `InvoicePdfRenderer.RenderSimplified` is covered visually; QuestPDF compre
 
 ## 6. Go-live blockers (Spain)
 
-1. Implement AEAT submission (XML, SOAP/mTLS, certificate custody) and test against `preportal.aeat.es`.
+1. Test AEAT submission against pre-production with a real certificate.
 2. R5 refunds and F3 substitution.
-3. `SistemaInformatico` block, responsible declaration and installation number.
+3. Complete, sign and publish the responsible declaration.
 4. Database/EF guard against modifying issued records.
 5. Verify the hash vector and QR parameters against the AEAT PDFs; print a real ticket and measure the QR.
 6. Tax-adviser review of this document, including the 400 € / 3,000 € rule per tenant.

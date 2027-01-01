@@ -202,8 +202,26 @@ export interface MovementType {
 
 export type InvoiceType = 'Simplified' | 'Full' | 'Rectifying' | 'Substitutive';
 export type InvoiceStatus = 'Draft' | 'Issued' | 'Sent' | 'Cancelled';
-export type FiscalSubmissionStatus = 'NotApplicable' | 'Pending' | 'Submitted' | 'Accepted' | 'Rejected';
+export type FiscalSubmissionStatus = 'NotApplicable' | 'Pending' | 'Submitted' | 'Accepted' | 'Rejected' | 'AcceptedWithErrors';
 export type InvoicingMode = 'None' | 'Verifactu' | 'NonVerifactuSigned';
+
+export interface VerifactuStatus {
+  system: {
+    submissionEnabled: boolean;
+    environment: 'Test' | 'Production';
+    softwareName: string;
+    softwareVersion: string;
+    producerName?: string;
+    producerTaxId?: string;
+  };
+  certificate?: {
+    subject: string;
+    thumbprint: string;
+    expiresAtUtc: string;
+  };
+  pendingCount: number;
+  rejectedCount: number;
+}
 
 export interface CustomerSnapshot {
   name: string;

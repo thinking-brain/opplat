@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Opplat.Domain.Entities.Invoicing;
 
 public enum TaxType
@@ -12,6 +14,7 @@ public sealed class InvoiceTaxBreakdown : BaseEntity
 {
     public Guid InvoiceId { get; set; }
 
+    [JsonIgnore]
     public Invoice? Invoice { get; set; }
 
     public TaxType TaxType { get; set; }

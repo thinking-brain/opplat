@@ -5,6 +5,7 @@ using Opplat.Application.Features.Invoicing.Common;
 using Opplat.Application.Features.Invoicing.Invoices;
 using Opplat.Application.Features.Invoicing.Onboarding;
 using Opplat.Application.Features.Invoicing.Settings;
+using Opplat.Application.Features.Invoicing.Verifactu;
 using Opplat.Domain.Entities.Invoicing;
 
 namespace Opplat.Api.Invoicing.Endpoints;
@@ -58,7 +59,33 @@ public static class InvoicingEndpoints
             return BuildResponse(result);
         }).RequireAuthorization();
 
+        invoices.MapPost("/{id}/resubmit", async (string id, [FromServices] IMediator mediator) =>
+            BuildResponse(await mediator.Send(new ResubmitFiscalRecordCommand(id))))
+            .RequireAuthorization();
+
         var settings = endpoints.MapGroup("/invoicing/settings").WithTags("Invoicing");
+
+        settings.MapGet("/verifactu", async ([FromServices] IMediator mediator) =>
+            Results.Ok(await mediator.Send(new GetVerifactuStatusQuery())))
+            .RequireAuthorization("TenantAdminOnly");
+
+        settings.MapPut("/verifactu/certificate", async (IFormFile file, [FromForm] string? password, [FromServices] IMediator mediator, CancellationToken cancellationToken) =>
+        {
+            if (file.Length > UploadVerifactuCertificateCommand.MaxBytes)
+            {
+                return BuildResponse(InvoiceCommandResult.From(false, UploadVerifactuCertificateCommand.SizeMessage));
+            }
+
+            using var buffer = new MemoryStream();
+            await file.CopyToAsync(buffer, cancellationToken);
+            return BuildResponse(await mediator.Send(
+                new UploadVerifactuCertificateCommand(buffer.ToArray(), password ?? string.Empty), cancellationToken));
+        }).RequireAuthorization("TenantAdminOnly").DisableAntiforgery();
+
+        settings.MapDelete("/verifactu/certificate", async ([FromServices] IMediator mediator) =>
+            BuildResponse(await mediator.Send(new DeleteVerifactuCertificateCommand())))
+            .RequireAuthorization("TenantAdminOnly");
+
         settings.MapGet(string.Empty, async ([FromServices] IMediator mediator) =>
         {
             var result = await mediator.Send(new GetTenantFiscalSettingsQuery());

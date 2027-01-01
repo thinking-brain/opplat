@@ -3,6 +3,7 @@ import { invoicesApi } from '../api/invoices.api';
 import { TenantFiscalSettings, InvoicingMode } from '../types';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { LogoUploader } from '../components/LogoUploader';
+import { VerifactuCertificateCard } from '../components/VerifactuCertificateCard';
 import {
   apiErrorMessage,
   COMPANY_TYPES,
@@ -36,7 +37,7 @@ const SelectField = <T extends string>({ label, options, value, onChange }: Sele
 
 const INVOICING_MODES: { value: InvoicingMode; label: string; description: string }[] = [
   { value: 'None', label: 'Sin fiscalización', description: 'Para negocios fuera de España o durante la fase de prueba.' },
-  { value: 'Verifactu', label: 'VERI*FACTU (envío automático)', description: 'Envío en tiempo real a la AEAT según RD 1007/2023. Requiere certificado en una fase posterior.' },
+  { value: 'Verifactu', label: 'VERI*FACTU (envío automático)', description: 'Envío automático a la AEAT según RD 1007/2023. Requiere el certificado digital del negocio.' },
   { value: 'NonVerifactuSigned', label: 'SIF sin VERI*FACTU (firma local)', description: 'Hash-chain local + firma XAdES. No disponible en esta versión MVP.' },
 ];
 
@@ -291,15 +292,17 @@ export const InvoiceSettingsPage: React.FC = () => {
             </label>
           ))}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nº de instalación (SoftwareLicenseId)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Nº de instalación (opcional)</label>
             <input
               className="input-field font-mono"
-              placeholder="Proporcionado por la AEAT"
+              placeholder="Se genera automáticamente"
               value={form.softwareLicenseId ?? ''}
               onChange={e => handleChange('softwareLicenseId', e.target.value)}
             />
           </div>
         </div>
+
+        {form.invoicingMode === 'Verifactu' && <VerifactuCertificateCard />}
 
         <button
           type="submit"

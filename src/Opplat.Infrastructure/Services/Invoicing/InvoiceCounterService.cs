@@ -18,12 +18,17 @@ public sealed class InvoiceCounterService(OpplatDbContext dbContext) : IInvoiceC
 
         try
         {
-            var existing = dbContext.Database.IsRelational()
-                ? await dbContext.InvoiceCounters
-                    .FromSqlRaw("SELECT * FROM \"InvoiceCounters\" WHERE \"Series\" = {0} AND \"Year\" = {1} FOR UPDATE", series, year)
-                    .FirstOrDefaultAsync(cancellationToken)
-                : await dbContext.InvoiceCounters
-                    .FirstOrDefaultAsync(counter => counter.Series == series && counter.Year == year, cancellationToken);
+            if (dbContext.Database.IsRelational())
+            {
+                // EF rejects FromSql on TPC entities, so lock the row separately and read it with LINQ.
+                await dbContext.Database.ExecuteSqlRawAsync(
+                    "SELECT 1 FROM \"InvoiceCounters\" WHERE \"Series\" = {0} AND \"Year\" = {1} FOR UPDATE",
+                    [series, year],
+                    cancellationToken);
+            }
+
+            var existing = await dbContext.InvoiceCounters
+                .FirstOrDefaultAsync(counter => counter.Series == series && counter.Year == year, cancellationToken);
 
             if (existing is null)
             {

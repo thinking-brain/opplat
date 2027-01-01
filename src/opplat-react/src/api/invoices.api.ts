@@ -1,5 +1,5 @@
 import { salesAxiosClient } from './axiosClient';
-import { Invoice, TenantFiscalSettings, ResponseDto, OnboardingStatus, OnboardingStepData, OnboardingStepKey } from '../types';
+import { Invoice, TenantFiscalSettings, ResponseDto, OnboardingStatus, OnboardingStepData, OnboardingStepKey, VerifactuStatus } from '../types';
 
 export const invoicesApi = {
   list: async (): Promise<Invoice[]> => {
@@ -54,6 +54,29 @@ export const invoicesApi = {
 
   deleteLogo: async (): Promise<ResponseDto> => {
     const response = await salesAxiosClient.delete<ResponseDto>('/invoicing/settings/logo');
+    return response.data;
+  },
+
+  getVerifactuStatus: async (): Promise<VerifactuStatus> => {
+    const response = await salesAxiosClient.get<VerifactuStatus>('/invoicing/settings/verifactu');
+    return response.data;
+  },
+
+  uploadCertificate: async (file: File, password: string): Promise<ResponseDto> => {
+    const data = new FormData();
+    data.append('file', file);
+    data.append('password', password);
+    const response = await salesAxiosClient.put<ResponseDto>('/invoicing/settings/verifactu/certificate', data);
+    return response.data;
+  },
+
+  deleteCertificate: async (): Promise<ResponseDto> => {
+    const response = await salesAxiosClient.delete<ResponseDto>('/invoicing/settings/verifactu/certificate');
+    return response.data;
+  },
+
+  resubmit: async (id: string): Promise<ResponseDto> => {
+    const response = await salesAxiosClient.post<ResponseDto>(`/invoices/${id}/resubmit`);
     return response.data;
   },
 

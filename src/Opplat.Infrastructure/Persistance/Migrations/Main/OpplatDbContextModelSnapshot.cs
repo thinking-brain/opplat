@@ -653,6 +653,9 @@ namespace Opplat.Infrastructure.Persistance.Migrations.Main
                     b.Property<string>("AeatCsv")
                         .HasColumnType("text");
 
+                    b.Property<int?>("AeatErrorCode")
+                        .HasColumnType("integer");
+
                     b.Property<string>("AeatResponseRaw")
                         .HasColumnType("text");
 
@@ -691,6 +694,12 @@ namespace Opplat.Infrastructure.Persistance.Migrations.Main
                     b.Property<string>("RecordHash")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int>("RecordType")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("ResubmittedAfterRejection")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("RetryCount")
                         .HasColumnType("integer");
@@ -878,6 +887,28 @@ namespace Opplat.Infrastructure.Persistance.Migrations.Main
                         .HasColumnType("text[]");
 
                     b.ToTable("TenantOnboardingStates");
+                });
+
+            modelBuilder.Entity("Opplat.Domain.Entities.Invoicing.VerifactuChannel", b =>
+                {
+                    b.HasBaseType("Opplat.Domain.Entities.BaseEntity");
+
+                    b.Property<DateTime?>("CertificateExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CertificateSubject")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CertificateThumbprint")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("NextSubmissionAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ProtectedCertificate")
+                        .HasColumnType("text");
+
+                    b.ToTable("VerifactuChannels");
                 });
 
             modelBuilder.Entity("Opplat.Domain.Entities.Sales.Annotation", b =>

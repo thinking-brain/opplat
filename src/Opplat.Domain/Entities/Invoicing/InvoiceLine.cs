@@ -1,9 +1,12 @@
+using System.Text.Json.Serialization;
+
 namespace Opplat.Domain.Entities.Invoicing;
 
 public sealed class InvoiceLine : BaseEntity
 {
     public Guid InvoiceId { get; set; }
 
+    [JsonIgnore]
     public Invoice? Invoice { get; set; }
 
     public Guid? ProductId { get; set; }

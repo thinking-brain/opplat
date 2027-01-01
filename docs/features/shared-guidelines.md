@@ -19,7 +19,7 @@ One place to sell, get paid, record costs and know what to pay to the tax office
 - **Layering**: `Domain` → `Application.Abstractions` → `Application` (handlers under `Features/{Area}/`) → `Infrastructure` → `Opplat.Api.{Area}` minimal APIs mapped in `Opplat.Api.Main`.
 - **Mediator**: custom `IMediator` (no MediatR). Each module registers via `Add{Area}Application()` / `Add{Area}Infrastructure()`.
 - **Modules as plan add-ons**: gate new modules through `PlanAddOn` / `SubscriptionPlan.ResourceLimits` (JSON).
-- **Background work**: `BackgroundService` + transactional outbox with `FOR UPDATE SKIP LOCKED` (see `VerifactuSubmissionWorker`). No Hangfire/Quartz unless job count makes this unmanageable.
+- **Background work**: `BackgroundService` + transactional outbox, one sender per tenant guarded by a PostgreSQL advisory lock (see `VerifactuSubmissionWorker`). No Hangfire/Quartz unless job count makes this unmanageable.
 - **Frontend**: `opplat-react` – `pages/{Feature}Page.tsx`, `api/{feature}.api.ts`, shared types in `types/index.ts`; Tailwind; OIDC.
 - **Files**: use `IFileStorage` ([#4](04-document-storage.md)) for receipts, attachments and generated PDFs.
 - **Money**: `decimal` with 2–4 dp, EUR default, currency stored per document; tax-inclusive/exclusive explicit per document.

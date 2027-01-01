@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Options;
 using Opplat.Application.Abstractions.Invoicing;
 using Opplat.Domain.Entities.Invoicing;
+using Opplat.Domain.Services;
 
 namespace Opplat.Infrastructure.Services.Invoicing.Verifactu;
 
@@ -10,8 +12,13 @@ namespace Opplat.Infrastructure.Services.Invoicing.Verifactu;
 /// record as <see cref="FiscalSubmissionStatus.Pending"/> so the
 /// <see cref="VerifactuSubmissionWorker"/> outbox picks it up asynchronously.
 /// </summary>
-public sealed class VerifactuFiscalizationProvider : IInvoiceFiscalizationProvider
+public sealed class VerifactuFiscalizationProvider(IOptions<VerifactuSubmissionOptions>? options = null)
+    : IInvoiceFiscalizationProvider
 {
+    // The QR must point where the record is actually sent.
+    private readonly bool _useTestEnvironment =
+        options?.Value is { Enabled: true, Environment: VerifactuEnvironment.Test };
+
     public Task<InvoiceFiscalRecord> GenerateRecordAsync(
         Invoice invoice,
         TenantFiscalSettings settings,
@@ -19,7 +26,7 @@ public sealed class VerifactuFiscalizationProvider : IInvoiceFiscalizationProvid
         CancellationToken cancellationToken = default)
     {
         var generatedAtUtc = DateTime.UtcNow;
-        var issuerNif = settings.TaxId.Trim();
+        var issuerNif = TaxId.Normalize(settings.TaxId);
         var totalTax = invoice.TaxBreakdowns.Sum(b => b.TaxAmount);
 
         var (hashInput, hash) = VerifactuHashCalculator.ComputeAlta(
@@ -53,5 +60,5 @@ public sealed class VerifactuFiscalizationProvider : IInvoiceFiscalizationProvid
     }
 
     public string BuildQrPayload(Invoice invoice, InvoiceFiscalRecord record)
-        => VerifactuQrCodeBuilder.BuildPayload(record.IssuerTaxId, invoice);
+        => VerifactuQrCodeBuilder.BuildPayload(record.IssuerTaxId, invoice, _useTestEnvironment);
 }

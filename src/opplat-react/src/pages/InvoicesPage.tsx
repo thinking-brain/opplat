@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, Plus, CheckCircle, XCircle, Clock, Send } from 'lucide-react';
+import { FileText, Plus, CheckCircle, XCircle, Clock, Send, AlertTriangle, RefreshCw } from 'lucide-react';
 import { invoicesApi } from '../api/invoices.api';
 import { Invoice, InvoiceStatus, TenantFiscalSettings } from '../types';
 import { LoadingSpinner } from '../components/LoadingSpinner';
+import { apiErrorMessage } from '../utils/businessProfile';
 
 const statusBadge = (status: InvoiceStatus) => {
   const map: Record<InvoiceStatus, { label: string; className: string }> = {
@@ -15,18 +16,28 @@ const statusBadge = (status: InvoiceStatus) => {
   return <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${className}`}>{label}</span>;
 };
 
-const fiscalBadge = (status?: string) => {
-  if (!status || status === 'NotApplicable') return null;
-  const map: Record<string, { icon: React.ReactNode; className: string }> = {
-    Pending: { icon: <Clock size={12} />, className: 'text-yellow-600' },
-    Submitted: { icon: <Send size={12} />, className: 'text-blue-600' },
-    Accepted: { icon: <CheckCircle size={12} />, className: 'text-green-600' },
-    Rejected: { icon: <XCircle size={12} />, className: 'text-red-600' },
-  };
-  const entry = map[status];
-  if (!entry) return null;
-  return <span className={`flex items-center gap-0.5 ${entry.className}`} title={`AEAT: ${status}`}>{entry.icon}</span>;
+const FISCAL_STATUS: Record<string, { label: string; icon: React.ReactNode; className: string }> = {
+  Pending: { label: 'Pendiente', icon: <Clock size={12} />, className: 'bg-yellow-50 text-yellow-700' },
+  Submitted: { label: 'Enviada', icon: <Send size={12} />, className: 'bg-blue-50 text-blue-700' },
+  Accepted: { label: 'Aceptada', icon: <CheckCircle size={12} />, className: 'bg-green-50 text-green-700' },
+  AcceptedWithErrors: { label: 'Con errores', icon: <AlertTriangle size={12} />, className: 'bg-orange-50 text-orange-700' },
+  Rejected: { label: 'Rechazada', icon: <XCircle size={12} />, className: 'bg-red-50 text-red-700' },
 };
+
+const fiscalBadge = (status?: string) => {
+  const entry = status ? FISCAL_STATUS[status] : undefined;
+  if (!entry) return null;
+  return (
+    <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${entry.className}`}>
+      {entry.icon}{entry.label}
+    </span>
+  );
+};
+
+const canResubmit = (invoice: Invoice) =>
+  invoice.fiscalRecord?.submissionMode === 'Verifactu' &&
+  (invoice.fiscalRecord.submissionStatus === 'Rejected' ||
+    (invoice.fiscalRecord.submissionStatus === 'Pending' && !!invoice.fiscalRecord.lastErrorMessage));
 
 export const InvoicesPage: React.FC = () => {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -87,6 +98,20 @@ export const InvoicesPage: React.FC = () => {
       if (selected?.id === id) setSelected(null);
     } catch {
       setSnackbar({ open: true, message: 'Error al cancelar factura', severity: 'error' });
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  const handleResubmit = async (id: string) => {
+    setActionId(id);
+    try {
+      const result = await invoicesApi.resubmit(id);
+      setSnackbar({ open: true, message: result.message, severity: result.status ? 'success' : 'error' });
+      await load();
+      if (selected?.id === id) setSelected(await invoicesApi.get(id));
+    } catch (err) {
+      setSnackbar({ open: true, message: apiErrorMessage(err, 'Error al reenviar a la AEAT'), severity: 'error' });
     } finally {
       setActionId(null);
     }
@@ -237,15 +262,24 @@ export const InvoicesPage: React.FC = () => {
               {selected.fiscalRecord && (
                 <div className="text-xs bg-gray-50 rounded p-2 space-y-0.5">
                   <p className="font-medium text-gray-600 mb-1">Registro fiscal</p>
-                  <p><span className="text-gray-400">Estado AEAT:</span> {selected.fiscalRecord.submissionStatus}</p>
+                  <p><span className="text-gray-400">Estado AEAT:</span> {FISCAL_STATUS[selected.fiscalRecord.submissionStatus]?.label ?? 'No aplica'}</p>
                   {selected.fiscalRecord.aeatCsv && (
                     <p><span className="text-gray-400">CSV:</span> <span className="font-mono">{selected.fiscalRecord.aeatCsv}</span></p>
                   )}
                   {selected.fiscalRecord.lastErrorMessage && (
-                    <p className="text-red-500">{selected.fiscalRecord.lastErrorMessage}</p>
+                    <p className="text-red-500 break-words">{selected.fiscalRecord.lastErrorMessage}</p>
                   )}
                   {selected.fiscalRecord.qrCodePayload && (
                     <p className="truncate"><span className="text-gray-400">QR:</span> {selected.fiscalRecord.qrCodePayload}</p>
+                  )}
+                  {canResubmit(selected) && (
+                    <button
+                      className="btn-secondary text-xs flex items-center gap-1 mt-2"
+                      disabled={actionId === selected.id}
+                      onClick={() => handleResubmit(selected.id!)}
+                    >
+                      <RefreshCw size={12} /> Reenviar a la AEAT
+                    </button>
                   )}
                 </div>
               )}

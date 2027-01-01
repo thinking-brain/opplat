@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Opplat.Application.Abstractions.Invoicing;
@@ -21,7 +22,19 @@ public static class InvoicingInfrastructureExtensions
         services.AddScoped<NullInvoiceFiscalizationProvider>();
         services.AddScoped<VerifactuFiscalizationProvider>();
         services.AddScoped<IInvoiceFiscalizationProvider, ModeAwareInvoiceFiscalizationProvider>();
+
+        services.AddSingleton<IVerifactuTransport, MutualTlsVerifactuTransport>();
+        services.AddSingleton<IVerifactuCertificateVault, VerifactuCertificateVault>();
+        services.AddScoped<IVerifactuSystemInfoProvider, VerifactuSystemInfoProvider>();
         services.AddScoped<VerifactuSubmissionClient>();
+        services.AddScoped<VerifactuSubmissionService>();
+
+        // The key ring protects stored certificates: losing it means tenants must upload them again.
+        var dataProtection = services.AddDataProtection().SetApplicationName("opplat");
+        if (configuration?["DataProtection:KeysPath"] is { Length: > 0 } keysPath)
+        {
+            dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+        }
 
         if (configuration is not null)
         {
